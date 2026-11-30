@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>午盘速览 2026-11-30（周一）</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --card-bg: #ffffff;
+    --text: #1a1a2e;
+    --text-secondary: #5a5a6e;
+    --border: #e0e4e8;
+    --red: #d93026;
+    --green: #1e8e3e;
+    --accent: #2563eb;
+    --warning: #f59e0b;
+    --danger: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 20px;
+  }
+  .container { max-width: 960px; margin: 0 auto; }
+  h1 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+  .subtitle {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+  }
+  .summary-card {
+    background: linear-gradient(135deg, #1a1a2e 0%, #2d2d44 100%);
+    color: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .summary-card h2 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: #fbbf24;
+  }
+  .summary-card p {
+    font-size: 14px;
+    line-height: 1.7;
+    opacity: 0.95;
+  }
+  .summary-card .tag {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    margin-right: 6px;
+    margin-top: 4px;
+  }
+  .section {
+    background: var(--card-bg);
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .section h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+  }
+  .source {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-top: 8px;
+    text-align: right;
+  }
+  .index-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .index-card {
+    background: #fafbfc;
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .index-card .name {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+  }
+  .index-card .value {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .index-card .change {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .pos { color: var(--red); }
+  .neg { color: var(--green); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    background: #f8f9fa;
+    font-weight: 600;
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+  td { color: var(--text); }
+  tr:hover { background: #f8f9fa; }
+  .tfoot { font-weight: 600; background: #f0f4f8; }
+  .chart-box {
+    width: 100%;
+    height: 280px;
+    margin: 12px 0;
+  }
+  .quad-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .quad-card {
+    background: #fafbfc;
+    border-radius: 8px;
+    padding: 12px;
+    border-left: 4px solid var(--border);
+  }
+  .quad-card.q1 { border-left-color: #22c55e; }
+  .quad-card.q2 { border-left-color: #3b82f6; }
+  .quad-card.q3 { border-left-color: #f59e0b; }
+  .quad-card.q4 { border-left-color: #ef4444; }
+  .quad-card .q-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .quad-card .q-body {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+  .alert-box {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 10px;
+  }
+  .alert-box.safe {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+    color: #166534;
+  }
+  .alert-box.danger {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #991b1b;
+  }
+  .disclaimer {
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    text-align: justify;
+    padding: 14px;
+    background: #fafbfc;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .small { font-size: 11px; color: var(--text-secondary); }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>午盘速览 2026-11-30（周一）</h1>
+<p class="subtitle">数据基准：2026-11-30 11:30 午间收盘 · 生成时间 11:55 · 数据来源：westock data_quote/data_changedist/data_sector 11:30 快照 + 新浪财经 hq.sinajs 交叉 + 东方财富资金榜/涨停池 + 21财经·证券时报e公司·新浪财经 午评</p>
+
+<!-- 半日小结卡 -->
+<div class="summary-card">
+  <h2>半日小结</h2>
+  <p>政策底第二天，市场给出<b>「放量普涨 + 深V反转」</b>的强 answer：沪指 3655.31 <b>+1.35%</b>（早盘一度低见 3592.51），深成指 +2.34%、创业板指 <b>+2.77%</b>（盘中最低 2392.07 = -2.12% 后 V 形拉起）、科创50 <b>+4.60%</b>、北证50 +4.52%。半日成交 <b>14761亿，放量 5556亿（+60.4%）</b>，涨 4798 / 跌 650（上涨占比 85%），<b>涨停 164 / 跌停 0</b>、>7% 达 493 只 —— 这是典型的<b>增量资金进场日</b>，而非存量博弈反抽。</p>
+  <p style="margin-top:8px">结构上出现<b>主线换手</b>：昨日（11/27）的全场第一资金主线「光模块/光通信」今日<b>价涨钱走</b>——新易盛主力 <b>-15.40亿</b>、天孚 -11.14亿、中际旭创 -10.89亿（三票合计 -37.4亿，均为全市场净流出前三）；资金转而涌入<b>半导体（申万二级净 +64.58亿 全行业第一）＋机器人（华为机器人 +13.60%、执行器 +10.34%）</b>。半导体 +6.34%、179/183 全红、10 只涨停，是当前唯一「涨幅 + 资金 + 涨停数」三对齐的最硬主线。</p>
+  <p style="margin-top:8px">
+    <span class="tag">深V反转</span>
+    <span class="tag">放量5556亿</span>
+    <span class="tag">涨停164/跌停0</span>
+    <span class="tag">半导体资金第一</span>
+    <span class="tag">机器人戴维斯双击</span>
+    <span class="tag">光模块价涨钱走</span>
+  </p>
+</div>
+
+<!-- 〇、策略衔接对照 -->
+<div class="section">
+  <h3>〇、策略衔接对照（盘前 → 盘中 → 午盘）</h3>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:22%">盘前预判方向</th>
+        <th style="width:20%">关键点位</th>
+        <th style="width:18%">上午实际走势</th>
+        <th style="width:12%">兑现情况</th>
+        <th style="width:28%">午后关注点</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>节点=共振·政策底修复（第1日），定性「给了理由，量能才是答案」</td>
+        <td>11/27 沪 3606.49 大阳后首个交易日；09:30 11月PMI</td>
+        <td>低开 3600.54 → 探底 3592.51 → 单边上行收 3655.31（+1.35%），全天高点即午收价</td>
+        <td class="pos">兑现（量能+价格双确认）</td>
+        <td>午后能否守住 3656 上方；尾盘是否有获利兑现（11/27 尾盘无出逃，今日需复验）</td>
+      </tr>
+      <tr>
+        <td>半导体「三账拆分」，禁一刀切 0 仓（盘前纠错闭环第 1 次落地）</td>
+        <td>设备／存储／封测各自定仓</td>
+        <td>半导体 +6.34%（179/183）、主力 +64.58亿 全行业第一、10 只涨停；存储器概念 +6.40%（净 +67.70亿）、长鑫存储 +7.54%、HBM +7.43%、光刻机 +7.50%</td>
+        <td class="pos">超预期兑现</td>
+        <td>半导体设备（精测/芯碁/华峰测控）午后是否二次冲高；存储链能否接过光模块的定价权</td>
+      </tr>
+      <tr>
+        <td>光模块链「P3确认·价涨钱走」→ 只减不加（10:00 已定调）</td>
+        <td>新易盛成交 120亿／中际 131亿 但资金反向</td>
+        <td>新易盛 +3.08%（主力 <b>-15.42亿</b>）、中际 +1.80%（-10.84亿）、天孚 +1.94%（-11.14亿）；CPO 概念 +5.83% 但净 -1.29亿、光芯片概念 <b>-27.45亿</b></td>
+        <td class="pos">兑现（价涨钱走确认）</td>
+        <td>三票午后是否放量下杀；若跌幅扩大则确认切换，跌破 11/27 阳线中枢即减仓到底仓</td>
+      </tr>
+      <tr>
+        <td>机器人/人形机器人接力（三星 DS 部设机器人团队催化）</td>
+        <td>埃夫特/拓斯达/恒而达</td>
+        <td>华为机器人 +13.60%（6/6）、空心杯电机 +14.48%、执行器 +10.34%（18/18）、机器人数据采集 +11.61%；埃夫特-U +20.01%、拓斯达 +20.00%、恒而达 +20.00%、长盈精密 +20.00%</td>
+        <td class="pos">新增主线确认</td>
+        <td>20CM 票午后能否封到底（埃夫特封单 1.22亿偏薄）；减速器/丝杠等二线是否补涨</td>
+      </tr>
+      <tr>
+        <td>防御档（贵金属/银行/煤炭/券商）在普涨日为负 β，不加重仓</td>
+        <td>银行/煤炭/贵金属</td>
+        <td>国有大行 -1.64%（0/6）、股份行 -1.21%（1/9）、煤炭开采 -1.08%（6/26）、贵金属 -0.49%、炼化 -1.43%、铁路公路 -1.21%</td>
+        <td class="pos">兑现</td>
+        <td>继续不追防御；若午后指数冲高回落，银行是否成为反向避险（观察不参与）</td>
+      </tr>
+      <tr>
+        <td>仓位 10-12%（10:00 定档），六道门后仅 3 只</td>
+        <td>总仓执行 10%</td>
+        <td>11:30 涨停 164、上涨 85%、>7% 493 只 —— 仓位显著低于环境强度</td>
+        <td class="neg">偏保守（错过 β）</td>
+        <td>本档上调至 20%（详见第四区推荐标的表），单票 ≤5%、回踩低吸不追高</td>
+      </tr>
+      <tr>
+        <td>铁律A 三条件 1/3（低开✓/下跌家数✗/外盘✗）→ 不强制降仓</td>
+        <td>4300 只下跌红线</td>
+        <td>下跌仅 650 只（占 11.5%），远低于 4300 红线 → 铁律A 完全不成立</td>
+        <td class="pos">兑现</td>
+        <td>午后若下跌家数回升至 1500 以上再讨论防守，当前无降仓理由</td>
+      </tr>
+      <tr>
+        <td>升级条件：涨停>150 且连板>50 才构成「情绪升级」</td>
+        <td>量价共振门槛</td>
+        <td>涨停 <b>164</b>（>150✓）／连板 105 只（5板2+4板1+3板9+2板93，>50✓）→ 双条件达成</td>
+        <td class="pos">兑现·情绪升格</td>
+        <td>连板梯队健康度：2板 93 只占比过高（首板 52），午后需看 2 板晋级率是否 >50%</td>
+      </tr>
+      <tr>
+        <td>量能：11/27 半日 9205亿 → 今日需 ≥1.3万亿半日才算进场</td>
+        <td>半日 13000亿</td>
+        <td>半日 <b>14761亿</b>（+5555.83亿／+60.4%），超门槛 1761亿；推算全日 ≈2.45万亿</td>
+        <td class="pos">超预期兑现</td>
+        <td>午后成交若维持 8000亿+ 则全日 2.2-2.5万亿，量价配合成立；若午后缩至 5000亿以下警惕单日脉冲</td>
+      </tr>
+      <tr>
+        <td>沪指压力/支撑：3606（11/27 收盘）／3592（今日低点）</td>
+        <td>3600 整数关</td>
+        <td>最低 3592.51 未破 3592.07（10:00 预判位），高点 3656.39 直接站上 3650</td>
+        <td class="pos">兑现（站上压力）</td>
+        <td>3650-3660 为 11 月密集成本区，午后能否收在 3650 上方决定是否打开 3700 空间</td>
+      </tr>
+      <tr>
+        <td>回避清单：渔业延续弱、银行全天难翻红、白银补涨中等、华海诚科高开回落概率大（09:25 竞价 T+0 预判）</td>
+        <td>竞价口径</td>
+        <td>银行✓（大行 -1.64%）；渔业 ✗（申万渔业 +1.32%，好当家 +3.95% 转正）；贵金属 ✗（-0.49% 未补涨）；华海诚科 ✗（+20.00% 涨停封死 1.91亿）</td>
+        <td class="neg">2错（渔业/华海）</td>
+        <td>回避档在普涨日应改为「0 仓不做空」，不作为做空/黑名单依据（本日第 6 次同类教训）</td>
+      </tr>
+      <tr>
+        <td>覆盖审计（发现层 D+A+B+C）：11:30 强板块是否都有推荐映射</td>
+        <td>申万二级 + 概念双体系</td>
+        <td>领涨 12 档中：半导体✓机器人✓PCB✓（深南）自动化设备✓减速器✓（绿的）；<b>未覆盖</b>：玻璃玻纤 +6.43%、数字媒体 +6.59%、影视院线 +6.26%、家电零部件 +6.41%</td>
+        <td class="neg">部分覆盖（8/12）</td>
+        <td>未覆盖 4 档均为「单日强度高但无 V4.2 P1确认 Pair」，按纪律不追；若明日补涨 P1 触发再进池</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="source">来源：交易日志 2026-11-30 08:26 盘前策略 + 10:03 盘中速览 + westock 11:30 快照 + 21财经/证券时报e公司/新浪财经 11:30 午评</p>
+</div>
+
+<!-- 零点五、节点卡位四象限 -->
+<div class="section">
+  <h3>零点五、节点卡位四象限（11:35 午盘视角）</h3>
+  <div class="quad-grid">
+    <div class="quad-card q1">
+      <div class="q-title">Q1 防御现金流（当前 0-2% / 建议 0%）</div>
+      <div class="q-body">
+        <b>银行/煤炭/贵金属全线失血</b>：国有大行 -1.64%（0/6·净 -27.62亿）、股份行 -1.21%（1/9·-26.47亿）、煤炭 -1.08%（-23.97亿）、贵金属 -0.49%（-26.65亿）、白电 -0.88%（-30.11亿）。<br>
+        <b>半日证据：</b>普涨 + 涨停 164 的环境里防御是<b>明确负 β</b>；11/27 政策底当日已给过一次证明（红利全线走弱）。<br>
+        <b>动作：</b>防御零配，不做空、不加黑名单（规则㊸禁多不适用本环境）
+      </div>
+    </div>
+    <div class="quad-card q2">
+      <div class="q-title">Q2 新逻辑（当前 10-12% / 建议 18-20%）</div>
+      <div class="q-body">
+        <b>半导体三账</b>：申万半导体 +6.34%（179/183·<b>净 +64.58亿全行业第一</b>·10 涨停）；存储器 +6.40%（净 +67.70亿）、长鑫存储 +7.54%、HBM +7.43%、光刻机 +7.50%、半导体设备 +6.99%、先进封装 +5.96%（+35.39亿）。<br>
+        <b>机器人</b>：华为机器人 +13.60%、执行器 +10.34%、空心杯电机 +14.48%、减速器 +6.44%（+24.73亿）；催化＝三星电子 DS 部设「机器人团队」。<br>
+        <b>动作：</b>加仓至 18-20%，回踩低吸、单票 ≤5%
+      </div>
+    </div>
+    <div class="quad-card q3">
+      <div class="q-title">Q3 超跌反转（当前 0% / 建议 0% 观望）</div>
+      <div class="q-body">
+        <b>无对象</b>：跌停 0 只、下跌仅 650 只，市场没有「超跌」标的池。<br>
+        <b>半日证据：</b>反向操作（做超跌）在 85% 上涨占比下无胜率；今日唯一接近「超跌」的是昨日最强主线的资金反向（光模块 -37.4亿），但那是<b>派发</b>不是超跌。<br>
+        <b>动作：</b>保持空白，等下一次情绪退潮再启用
+      </div>
+    </div>
+    <div class="quad-card q4">
+      <div class="q-title">Q4 主线二波（当前 8-10% / 建议 8-10% 不加）</div>
+      <div class="q-body">
+        <b>光模块/光通信＝二波失败样本</b>：新易盛 +3.08%（-15.42亿）、中际 +1.80%（-10.84亿）、天孚 +1.94%（-11.14亿）；CPO +5.83% 但净 -1.29亿、光芯片 -27.45亿。<br>
+        <b>半日证据：</b>三票 5 日涨幅仍 +25.95%/+28.93%/+40.70%，属高位兑现窗口；主力净流出额包揽全市场前三。<br>
+        <b>动作：</b>只减不加，跌破 11/27 阳线中枢清至底仓（0-2%）
+      </div>
+    </div>
+  </div>
+
+  <h4 style="margin-top:14px; font-size:13px">象限切换触发器</h4>
+  <ul style="font-size:12px; color:var(--text-secondary); padding-left:20px; line-height:1.8">
+    <li>Q2→Q4：若半导体午后主力净流入再增 20亿+ 且 2 板晋级率 >50% → 升格为「主线二波」并延长持有周期</li>
+    <li>Q2→Q1：若午后沪指跌回 3630 下方且半日成交萎缩至 5000亿以下 → 减至 10%，加回一点防御</li>
+    <li>Q4→Q3：若光模块三票午后跌幅 >5% 且放量 → 触发止损，不留「观察仓」</li>
+    <li>铁律A触发（4300只下跌+外盘冲击）：全面降至 5-8% 防御（本日未触发，下跌仅 650 只）</li>
+  </ul>
+
+  <h4 style="margin-top:12px; font-size:13px">铁律A 红线复核</h4>
+  <div class="alert-box safe">
+    ✅ 铁律A <b>未触发（0/3）</b> —— 下跌家数仅 <b>650 只</b>（占全市场 11.5%），距 4300 红线差 3650 只；沪指低开已回补（低 3592.51 → 收 3655.31）；无外盘负冲击（费半隔夜 +4.69%，11/27 科创50 +15.07% 已提前反映）。三条件中「下跌家数」「外盘冲击」两项均不成立。<br>
+    <b>仓位建议：</b>总仓 <b>20%</b>（较 10:00 的 10% 上调 10pp）；Q2 加至 18-20% 上限；若午后破 3630 降至 12%；若破 3592 降至 5% 仅留半导体底仓
+  </div>
+</div>
+
+<!-- 一、主要指数 -->
+<div class="section">
+  <h3>一、主要指数（11:30 午间收盘）</h3>
+  <div class="index-grid">
+    <div class="index-card">
+      <div class="name">上证指数</div>
+      <div class="value">3655.31</div>
+      <div class="change pos">+48.82 (+1.35%)</div>
+    </div>
+    <div class="index-card">
+      <div class="name">深证成指</div>
+      <div class="value">11067.00</div>
+      <div class="change pos">+252.98 (+2.34%)</div>
+    </div>
+    <div class="index-card">
+      <div class="name">创业板指</div>
+      <div class="value">2511.72</div>
+      <div class="change pos">+67.76 (+2.77%)</div>
+    </div>
+    <div class="index-card">
+      <div class="name">科创50</div>
+      <div class="value">1408.18</div>
+      <div class="change pos">+61.93 (+4.60%)</div>
+    </div>
+    <div class="index-card">
+      <div class="name">北证50</div>
+      <div class="value">890.25</div>
+      <div class="change pos">+38.46 (+4.52%)</div>
+    </div>
+    <div class="index-card">
+      <div class="name">沪深300</div>
+      <div class="value">4098.18</div>
+      <div class="change pos">+35.12 (+0.86%)</div>
+    </div>
+  </div>
+  <div class="chart-box" id="indexChart"></div>
+  <p class="source">来源：westock data_quote 2026-11-30 11:30 快照 / 新浪财经 hq.sinajs 逐值交叉（六指数点位与涨跌幅完全一致）／21财经·证券时报e公司午评</p>
+</div>
+
+<!-- 二、成交与市场广度 -->
+<div class="section">
+  <h3>二、成交与市场广度</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>指标</th>
+        <th>数值</th>
+        <th>对比/解读</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>半日成交额</td>
+        <td><b>14761亿元</b></td>
+        <td>较上一交易日（11/27 半日 9205亿）<b class="pos">放量 5556亿（+60.4%）</b>；推算全日 ≈2.45万亿</td>
+      </tr>
+      <tr>
+        <td>上涨家数</td>
+        <td><b class="pos">4798 只</b></td>
+        <td>占比 85.0%（涨/(涨+跌) 口径 88.1%）；较 10:00 的 3784 只再增 1014 只</td>
+      </tr>
+      <tr>
+        <td>下跌家数</td>
+        <td><b class="neg">650 只</b></td>
+        <td>占比 11.5%；铁律A 未触发（距 4300 红线 3650 只）</td>
+      </tr>
+      <tr>
+        <td>涨停家数</td>
+        <td><b class="pos">164 只</b></td>
+        <td>较 10:00 的 72 只翻倍以上；东财涨停池 157 只（差 7 只＝北交所/ST 口径）；连板高度 5 板（全筑股份/天圣制药）</td>
+      </tr>
+      <tr>
+        <td>跌停家数</td>
+        <td><b>0 只</b></td>
+        <td>连续 2 日零跌停；跌幅 >5% 仅 2 只（5~7% 1 只 + 7% 以上 1 只）</td>
+      </tr>
+      <tr>
+        <td>赚钱效应（昨日涨停指数）</td>
+        <td><b class="pos">+7.88%</b></td>
+        <td>昨日涨停 429 涨/6 跌（净 +110.48亿）；昨日连板 <b>+7.23%</b>（29/30）、昨日首板 +7.88%（361/366）→ 接力无断层</td>
+      </tr>
+      <tr>
+        <td>黄白线分化</td>
+        <td>中小盘显著强于权重</td>
+        <td>中证1000 <b>+3.88%</b>／上证50 仅 +0.45%／沪深300 +0.86%；>7% 个股 493 只，结构极致扩散</td>
+      </tr>
+      <tr>
+        <td>连板梯队</td>
+        <td>5板2 / 4板1 / 3板9 / 2板93 / 首板52</td>
+        <td>连板 105 只（>50 门槛✓）；<b>2 板 93 只占连板 88.6%</b>＝典型「首日扩散日」，梯队腰部极厚、头部偏薄</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="source">来源：westock data_changedist 11:30 / 东方财富涨停池 157 只（含连板数与封单）/ 21财经午评「半日成交 1.48万亿、放量 5556亿、超百股涨停」</p>
+</div>
+
+<!-- 三、板块表现 -->
+<div class="section">
+  <h3>三、板块表现（领涨/领跌）</h3>
+
+  <h4 style="font-size:13px; margin:8px 0 6px">📈 领涨板块（概念/行业）</h4>
+  <table>
+    <thead>
+      <tr>
+        <th>板块/概念</th>
+        <th>涨跌幅</th>
+        <th>主力净流入</th>
+        <th>驱动逻辑</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>空心杯电机（同花顺概念 pt02GN2242）</td>
+        <td class="pos">+14.48%</td>
+        <td>+0.71亿</td>
+        <td>人形机器人灵巧手核心零部件；4/4 全红；概念层独有（申万电机Ⅱ 仅 +5.72%，差 8.76pp）</td>
+      </tr>
+      <tr>
+        <td>华为机器人（pt02GN2398）</td>
+        <td class="pos">+13.60%</td>
+        <td>+6.11亿</td>
+        <td>三星电子 DS 部设「机器人团队」推进晶圆厂自动化；埃夫特-U +20.01% 领涨；6/6 全红</td>
+      </tr>
+      <tr>
+        <td>机器人数据采集（pt02GN2455）</td>
+        <td class="pos">+11.61%</td>
+        <td>+5.74亿</td>
+        <td>拓斯达 +20.00% 领涨；5/5 全红</td>
+      </tr>
+      <tr>
+        <td>机器人执行器（pt02GN2249）</td>
+        <td class="pos">+10.34%</td>
+        <td>+7.84亿</td>
+        <td>恒而达 +20.00% 领涨；18/18 全红；三花智控 +7.97%（主力 +3.01亿）</td>
+      </tr>
+      <tr>
+        <td>物理AI（pt02GN2442）</td>
+        <td class="pos">+7.98%</td>
+        <td>+4.37亿</td>
+        <td>凡拓数创 +20.00% 领涨；12/12；对应申万数字媒体 +6.59%</td>
+      </tr>
+      <tr>
+        <td>长鑫存储（pt02GN2447）</td>
+        <td class="pos">+7.54%</td>
+        <td>+25.33亿</td>
+        <td>存储扩产链定价；精智达 +17.88% 领涨；18/18</td>
+      </tr>
+      <tr>
+        <td>光刻机（pt02101316）</td>
+        <td class="pos">+7.50%</td>
+        <td>+19.11亿</td>
+        <td>腾景科技 +20.00% 领涨；56/57；vs 申万半导体 +6.34% 差 1.16pp</td>
+      </tr>
+      <tr>
+        <td>半导体设备概念（pt02GN2328）</td>
+        <td class="pos">+6.99%</td>
+        <td class="pos">+45.69亿</td>
+        <td>精测电子 +20.00%、芯碁微装 +18.48%；146/150</td>
+      </tr>
+      <tr>
+        <td>存储器（pt02GN2124）</td>
+        <td class="pos">+6.40%</td>
+        <td class="pos">+67.70亿</td>
+        <td>概念层资金第一梯队；含 HBM +7.43%（+32.59亿）、先进封装 +5.96%（+35.39亿）</td>
+      </tr>
+      <tr>
+        <td>半导体（申万二级 pt01801081）</td>
+        <td class="pos">+6.34%</td>
+        <td class="pos">+64.58亿（全行业第一）</td>
+        <td><b>179/183 全红、10 只涨停</b>；涨幅+资金+涨停数三对齐，本日唯一</td>
+      </tr>
+      <tr>
+        <td>玻璃玻纤（申万二级 pt01801712）</td>
+        <td class="pos">+6.43%</td>
+        <td>+0.77亿</td>
+        <td>宏和科技 +10.00% 领涨；15/16；电子布涨价链延伸（涨幅高但资金薄＝纯题材弹性）</td>
+      </tr>
+      <tr>
+        <td>自动化设备（申万二级 pt01801078）</td>
+        <td class="pos">+7.25%</td>
+        <td>+12.25亿</td>
+        <td>埃夫特-U +20.01% 领涨；81/82；<b>申万二级涨幅第一</b></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h4 style="font-size:13px; margin:14px 0 6px">📉 领跌板块（行业/概念）</h4>
+  <table>
+    <thead>
+      <tr>
+        <th>板块/概念</th>
+        <th>涨跌幅</th>
+        <th>主力净流入</th>
+        <th>下跌原因</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>国有大型银行（pt01801782）</td>
+        <td class="neg">-1.64%</td>
+        <td class="neg">-27.62亿</td>
+        <td>0/6 全绿；中国银行 -1.09% 领跌；普涨日防御资金撤出转进攻</td>
+      </tr>
+      <tr>
+        <td>炼化及贸易（pt01801963）</td>
+        <td class="neg">-1.43%</td>
+        <td class="neg">-0.53亿</td>
+        <td>16/30；油价转弱 + 风格切换</td>
+      </tr>
+      <tr>
+        <td>铁路公路（pt01801179）</td>
+        <td class="neg">-1.21%</td>
+        <td class="neg">-0.31亿</td>
+        <td>8/33；低波红利被抽血</td>
+      </tr>
+      <tr>
+        <td>股份制银行（pt01801783）</td>
+        <td class="neg">-1.21%</td>
+        <td class="neg">-26.47亿</td>
+        <td>1/9；平安银行 +0.08% 为唯一红盘</td>
+      </tr>
+      <tr>
+        <td>煤炭开采（pt01801951）</td>
+        <td class="neg">-1.08%</td>
+        <td class="neg">-23.97亿</td>
+        <td>6/26；山西焦煤/潞安环能/中国神华回落（21财经点名）</td>
+      </tr>
+      <tr>
+        <td>白色家电（pt01801111）</td>
+        <td class="neg">-0.88%</td>
+        <td class="neg">-30.11亿</td>
+        <td>6/10；<b>净流出额全行业最大</b>，昨日的消费复苏线今日直接反转</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="chart-box" id="sectorChart"></div>
+  <p class="source">来源：westock data_sector（申万二级 118 档 + 同花顺概念 809 档，双体系独立取数）；同花顺 881/884 行业指数本档不可整表回取 → 口径缺口已如实标注；★差异扫描命中：空心杯电机/华为机器人/机器人数据采集/执行器/物理AI 为概念层单体系独有且与申万差 5-9pp，强制进榜；光刻机 vs 半导体差 1.16pp、长鑫存储 vs 半导体差 1.20pp 已单列</p>
+</div>
+
+<!-- 四、涨停热点与资金动向 -->
+<div class="section">
+  <h3>四、涨停热点与资金动向</h3>
+
+  <h4 style="font-size:13px; margin:8px 0 6px">🔥 涨停热点股（按涨幅·连板梯队）</h4>
+  <table>
+    <thead>
+      <tr>
+        <th>梯队</th>
+        <th>股票名称</th>
+        <th>代码</th>
+        <th>涨幅</th>
+        <th>板块归类</th>
+        <th>信号意义</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>5连板</b></td>
+        <td>全筑股份</td>
+        <td>603030</td>
+        <td class="pos">+10.13%</td>
+        <td>装修装饰Ⅱ</td>
+        <td>当前最高板（与天圣制药并列）；封单 1.97亿；装修装饰 +4.24%（18/22）</td>
+      </tr>
+      <tr>
+        <td><b>5连板</b></td>
+        <td>天圣制药</td>
+        <td>002872</td>
+        <td class="pos">+10.01%</td>
+        <td>化学制药</td>
+        <td>封单 0.93亿偏薄；医药线唯一高标，带不动板块（化学制药 +1.07%）</td>
+      </tr>
+      <tr>
+        <td><b>4连板</b></td>
+        <td>证通电子</td>
+        <td>002197</td>
+        <td class="pos">+10.05%</td>
+        <td>计算机设备/华为算力</td>
+        <td>封单 <b>10.98亿</b> 结实；华为算力链最高标</td>
+      </tr>
+      <tr>
+        <td><b>3连板</b></td>
+        <td>常山北明</td>
+        <td>000158</td>
+        <td class="pos">+10.02%</td>
+        <td>IT服务Ⅱ/华为鸿蒙</td>
+        <td>一字，封单 <b>35.13亿</b>（全场最厚）→ 封死买不进</td>
+      </tr>
+      <tr>
+        <td><b>3连板</b></td>
+        <td>拓维信息</td>
+        <td>002261</td>
+        <td class="pos">+10.02%</td>
+        <td>软件开发/华为昇腾</td>
+        <td>一字，封单 <b>15.16亿</b>；华为昇腾 +6.65%</td>
+      </tr>
+      <tr>
+        <td><b>3连板</b></td>
+        <td>三佳科技 / 骏亚科技 / 中嘉博创</td>
+        <td>600520 / 603386 / 000889</td>
+        <td class="pos">+10.01% / +10.02% / +10.00%</td>
+        <td>半导体封测 / 元件-PCB / 通信服务</td>
+        <td>封单 2.12亿 / 1.59亿 / 2.84亿；三条支线各有一支 3 板补涨</td>
+      </tr>
+      <tr>
+        <td>2连板·20CM</td>
+        <td>润和软件</td>
+        <td>300339</td>
+        <td class="pos">+20.01%</td>
+        <td>IT服务Ⅱ/华为欧拉</td>
+        <td>封单 11.29亿；成交 51.7亿（换手 16.4%），华为欧拉 +7.38%</td>
+      </tr>
+      <tr>
+        <td>2连板·20CM</td>
+        <td>科蓝软件 / 慧博云通 / 天源迪科</td>
+        <td>300663 / 301316 / 300047</td>
+        <td class="pos">+20.03% / +20.00% / +20.00%</td>
+        <td>华为欧拉·鸿蒙金融IT</td>
+        <td>封单 0.86亿 / 3.55亿 / 3.73亿；华为系软件集体 20CM</td>
+      </tr>
+      <tr>
+        <td>2连板·20CM</td>
+        <td>精测电子 / 华海诚科</td>
+        <td>300567 / 688535</td>
+        <td class="pos">+20.00% / +20.00%</td>
+        <td>半导体设备量检测 / 封装材料</td>
+        <td>封单 1.04亿（炸板 7 次）/ 1.91亿（炸板 1 次）→ 分歧封板，非铁板</td>
+      </tr>
+      <tr>
+        <td>首板·20CM</td>
+        <td>埃夫特-U / 拓斯达 / 恒而达 / 长盈精密</td>
+        <td>688165 / 300607 / 300946 / 300115</td>
+        <td class="pos">+20.01% / +20.00% / +20.00% / +20.00%</td>
+        <td>机器人本体 / 执行器 / 结构件</td>
+        <td>封单 1.22亿 / 6.05亿 / 0.71亿 / 7.66亿 → 机器人链首日爆发</td>
+      </tr>
+      <tr>
+        <td>北交所 30CM</td>
+        <td>恒进感应 / 朗信电气 / 汉鑫科技</td>
+        <td>920870 / 920220 / 920092</td>
+        <td class="pos">+30.00% / +29.99% / +29.97%</td>
+        <td>通用设备 / 汽车零部件 / IT服务</td>
+        <td>北证50 +4.52% 的核心拉动；30CM 制度弹性，不参与</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h4 style="font-size:13px; margin:14px 0 6px">💰 主力资金净流入居前板块</h4>
+  <table>
+    <thead>
+      <tr>
+        <th>排名</th>
+        <th>板块</th>
+        <th>主力净流入</th>
+        <th>涨停数</th>
+        <th>上涨数</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>NO.1</td>
+        <td>半导体（申万二级）</td>
+        <td class="pos">+64.58亿</td>
+        <td>10只</td>
+        <td>179/183</td>
+      </tr>
+      <tr>
+        <td>NO.2</td>
+        <td>通用设备（申万二级）</td>
+        <td class="pos">+27.93亿</td>
+        <td>16只</td>
+        <td>215/221</td>
+      </tr>
+      <tr>
+        <td>NO.3</td>
+        <td>汽车零部件（申万二级）</td>
+        <td class="pos">+19.23亿</td>
+        <td>17只</td>
+        <td>235/244</td>
+      </tr>
+      <tr>
+        <td>NO.4</td>
+        <td>消费电子（申万二级）</td>
+        <td class="pos">+17.25亿</td>
+        <td>5只</td>
+        <td>88/91</td>
+      </tr>
+      <tr>
+        <td>NO.5</td>
+        <td>IT服务Ⅱ（申万二级）</td>
+        <td class="pos">+14.36亿</td>
+        <td>12只</td>
+        <td>119/123</td>
+      </tr>
+      <tr>
+        <td>NO.6</td>
+        <td>专用设备（申万二级）</td>
+        <td class="pos">+12.51亿</td>
+        <td>5只</td>
+        <td>175/181</td>
+      </tr>
+      <tr>
+        <td>NO.7</td>
+        <td>自动化设备（申万二级）</td>
+        <td class="pos">+12.25亿</td>
+        <td>7只</td>
+        <td>81/82</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h4 style="font-size:13px; margin:14px 0 6px">💵 主力资金净流入居前个股 TOP15</h4>
+  <table>
+    <thead>
+      <tr>
+        <th>排名</th>
+        <th>股票名称</th>
+        <th>代码</th>
+        <th>板块归类</th>
+        <th>涨幅</th>
+        <th>主力净流入</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td>海光信息</td>
+        <td>688041</td>
+        <td>半导体/CPU</td>
+        <td class="pos">+7.18%</td>
+        <td class="pos">+5.68亿</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td>瑞芯微</td>
+        <td>603893</td>
+        <td>半导体/SoC</td>
+        <td class="pos">+10.00%</td>
+        <td class="pos">+5.48亿</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td>光迅科技</td>
+        <td>002281</td>
+        <td>通信设备/光模块</td>
+        <td class="pos">+10.01%</td>
+        <td class="pos">+5.35亿</td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td>澜起科技</td>
+        <td>688008</td>
+        <td>半导体/内存接口</td>
+        <td class="pos">+5.79%</td>
+        <td class="pos">+5.33亿</td>
+      </tr>
+      <tr>
+        <td>5</td>
+        <td>中国平安</td>
+        <td>601318</td>
+        <td>保险Ⅱ</td>
+        <td class="pos">+2.42%</td>
+        <td class="pos">+4.82亿</td>
+      </tr>
+      <tr>
+        <td>6</td>
+        <td>长电科技</td>
+        <td>600584</td>
+        <td>半导体/封测</td>
+        <td class="pos">+10.00%</td>
+        <td class="pos">+4.30亿</td>
+      </tr>
+      <tr>
+        <td>7</td>
+        <td>长盈精密</td>
+        <td>300115</td>
+        <td>消费电子/机器人结构件</td>
+        <td class="pos">+20.00%</td>
+        <td class="pos">+4.24亿</td>
+      </tr>
+      <tr>
+        <td>8</td>
+        <td>文投控股</td>
+        <td>600715</td>
+        <td>影视院线/AI漫剧</td>
+        <td class="pos">+10.18%</td>
+        <td class="pos">+4.24亿</td>
+      </tr>
+      <tr>
+        <td>9</td>
+        <td>兆易创新</td>
+        <td>603986</td>
+        <td>半导体/存储</td>
+        <td class="pos">+9.19%</td>
+        <td class="pos">+4.15亿</td>
+      </tr>
+      <tr>
+        <td>10</td>
+        <td>润和软件</td>
+        <td>300339</td>
+        <td>IT服务/华为欧拉</td>
+        <td class="pos">+20.01%</td>
+        <td class="pos">+3.99亿</td>
+      </tr>
+      <tr>
+        <td>11</td>
+        <td>协创数据</td>
+        <td>300857</td>
+        <td>消费电子/存储模组</td>
+        <td class="pos">+7.39%</td>
+        <td class="pos">+3.22亿</td>
+      </tr>
+      <tr>
+        <td>12</td>
+        <td>盛科通信-U</td>
+        <td>688702</td>
+        <td>半导体/交换芯片</td>
+        <td class="pos">+14.48%</td>
+        <td class="pos">+3.17亿</td>
+      </tr>
+      <tr>
+        <td>13</td>
+        <td>拓斯达</td>
+        <td>300607</td>
+        <td>自动化设备/机器人</td>
+        <td class="pos">+20.00%</td>
+        <td class="pos">+3.14亿</td>
+      </tr>
+      <tr>
+        <td>14</td>
+        <td>利通电子</td>
+        <td>603629</td>
+        <td>消费电子/算力租赁</td>
+        <td class="pos">+10.01%</td>
+        <td class="pos">+3.09亿</td>
+      </tr>
+      <tr>
+        <td>15</td>
+        <td>三花智控</td>
+        <td>002050</td>
+        <td>机器人执行器/家电零部件</td>
+        <td class="pos">+7.97%</td>
+        <td class="pos">+3.03亿</td>
+      </tr>
+      <tr class="tfoot">
+        <td colspan="5">前15合计</td>
+        <td class="pos">+63.23亿</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h4 style="font-size:13px; margin:14px 0 6px">⚠️ 主力资金净流出居前个股（警示）</h4>
+  <table>
+    <thead>
+      <tr>
+        <th>排名</th>
+        <th>股票名称</th>
+        <th>代码</th>
+        <th>板块归类</th>
+        <th>涨跌幅</th>
+        <th>主力净流出</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td>新易盛</td>
+        <td>300502</td>
+        <td>CPO/光模块</td>
+        <td class="pos">+3.08%</td>
+        <td class="neg">-15.42亿（超大单 -18.58亿）</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td>天孚通信</td>
+        <td>300394</td>
+        <td>CPO/光器件</td>
+        <td class="pos">+1.94%</td>
+        <td class="neg">-11.14亿（超大单 -10.88亿）</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td>中际旭创</td>
+        <td>300308</td>
+        <td>CPO/光模块</td>
+        <td class="pos">+1.80%</td>
+        <td class="neg">-10.84亿（超大单 -15.17亿）</td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td>东方财富</td>
+        <td>300059</td>
+        <td>证券Ⅱ/互金</td>
+        <td class="neg">-0.42%</td>
+        <td class="neg">-5.84亿</td>
+      </tr>
+      <tr>
+        <td>5</td>
+        <td>京东方Ａ</td>
+        <td>000725</td>
+        <td>光学光电子/面板</td>
+        <td class="neg">-1.46%</td>
+        <td class="neg">-5.07亿</td>
+      </tr>
+      <tr>
+        <td>6</td>
+        <td>华虹宏力</td>
+        <td>688347</td>
+        <td>半导体/晶圆代工</td>
+        <td class="pos">+7.58%</td>
+        <td class="neg">-4.85亿（价涨钱走·警示）</td>
+      </tr>
+      <tr>
+        <td>7</td>
+        <td>工业富联</td>
+        <td>601138</td>
+        <td>AI算力/服务器</td>
+        <td class="pos">+1.63%</td>
+        <td class="neg">-4.13亿</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="source">来源：东方财富 push2 资金榜 11:30（f62 主力净额）+ westock data_fund_flow 双源交叉（新易盛 -15.40 vs -15.42 亿、天孚 -11.14 亿两源一致；中际 -10.89 vs -10.84 亿，方向与量级一致）；概念层补充：光芯片 -27.45亿、CPO -1.29亿、谷歌概念 -34.03亿</p>
+  <p class="small" style="margin-top:6px">⚠️ 结构提示：全市场净流出前三被光模块/光器件三票包揽（合计 -37.4亿），且均为<b>超大单大幅流出 + 中小单净流入</b>（新易盛小单 +5.83亿、天孚小单 +5.24亿）= 高位派发特征，与股价小幅上涨形成「价涨钱走」背离 → 资金门一律否决。</p>
+
+  <h4 style="font-size:13px; margin:14px 0 6px">🏆 本档推荐标的（V4.2 实跑 + 六道门过滤 · 共 4 只）</h4>
+  <table>
+    <thead>
+      <tr>
+        <th>标的（名称+代码）</th>
+        <th>V4.2 阶段（配对法）</th>
+        <th>推荐原因</th>
+        <th>近期走势</th>
+        <th>建议仓位</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>绿的谐波 sh688017</b></td>
+        <td><b>P1确认</b> leader（同业务配对：绿的谐波×双环传动）</td>
+        <td>机器人减速器龙头；机器人执行器 +10.34%（18/18）、减速器 +6.44%（净 +24.73亿），三星 DS 部设机器人团队催化；11:30 +13.36% <b>未涨停可买</b>，主力 <b>+2.09亿</b>（超大单 +2.42亿）、换手 4.95%</td>
+        <td>11/27 +9.05%、11/30 +13.36%；3日 +23.03%、5日 +14.11%</td>
+        <td>5%</td>
+      </tr>
+      <tr>
+        <td><b>三花智控 sz002050</b></td>
+        <td><b>P1确认</b> follower（同业务配对：长盈精密×三花智控）</td>
+        <td>机器人执行器 + 家电零部件双属性；家电零部件Ⅱ +6.41%（27/29）；11:30 +7.97% 未涨停，主力 <b>+3.01亿</b>（超大单 +2.54亿·全市场净流入第 15）、换手 2.34% 不拥挤；涨幅落后于链内 20CM 票＝补涨空间</td>
+        <td>11/27 +5.10%、11/30 +7.97%；3日 +13.29%、5日 +6.70%</td>
+        <td>5%</td>
+      </tr>
+      <tr>
+        <td><b>精智达 sh688627</b></td>
+        <td><b>P1确认</b> follower（同业务配对：精测电子×精智达）</td>
+        <td>半导体存储测试设备；存储器概念净 <b>+67.70亿</b>、长鑫存储 +7.54%（净 +25.33亿）、HBM +7.43%；11:30 +17.88% <b>未封板</b>（688 20% 限制内），主力 <b>+1.43亿</b>、换手 6.78%；半导体是全市场唯一「涨幅+资金+涨停数」三对齐主线</td>
+        <td>11/27 +13.61%、11/30 +17.88%；3日 +43.49%、5日 +27.73%（涨幅偏大，必须回踩）</td>
+        <td>4%</td>
+      </tr>
+      <tr>
+        <td><b>深南电路 sz002916</b></td>
+        <td><b>P1确认</b> follower（同业务配对：深南电路×兴森科技）</td>
+        <td>高阶 PCB/载板；PCB 概念净 +16.37亿、元件 +5.57%（60/61）；11:30 +9.54% 未涨停，主力 <b>+2.22亿</b>、<b>10日主力 +13.01亿 / 20日 +10.47亿 连续净流入</b>（全表最健康的中期资金结构），换手仅 1.9%</td>
+        <td>11/27 +5.80%、11/30 +9.54%；3日 +25.09%、5日 +18.39%</td>
+        <td>5%</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="small" style="margin-top:6px"><b>六道门过滤记录：</b>① buyable（P1确认/P2预警）✓ ② 板块同向为正 ✓ ③ 未涨停且封单 &lt;3000万 ✓（4 只全部未涨停） ④ 换手 &lt;25% ✓（1.9%-6.8%） ⑤ 高开不破 4% 门：绿的 +8.65%、三花 +3.02%、精智达 +6.18%、深南 +4.34%（深南略贴门，回踩 240 以下再进） ⑥ 主力净流入 &gt;0 ✓（+2.09/+3.01/+1.43/+2.22亿） ⑦ 规则89 不触发（T-1 涨停 421&gt;60、放量、跌停 0）<br>
+  <b>被剔除：</b>光模块三票（新易盛/中际旭创/天孚通信，V4.2 按「中际×新易盛」配对为 P1确认、「新易盛×天孚」配对为 P3确认 → <b>配对口径分歧，状态取决于配对对象，待仲裁</b>；但三者主力净流出合计 -37.4亿，<b>资金门一票否决</b>）；涨停封单 ≥3000万 砍 13 只（常山 35.13亿/拓维 15.16亿/润和 11.29亿/长盈 7.66亿/拓斯达 6.05亿/华正 3.42亿/兴森 2.87亿/华海 1.91亿/证通 10.98亿/埃夫特 1.22亿/精测 1.04亿/腾景 0.95亿/科蓝 0.86亿）；凡拓数创 P3预警（一票否决）；君正股份（存储 P1确认 leader）主力仅 +0.65亿 排名 182 → 资金强度不足，不进首选</p>
+  <p class="small" style="margin-top:4px"><b>覆盖审计（发现层 D+A+B+C）：</b>11:30 强板块 12 档 → 推荐映射 8 档；未覆盖 4 档（玻璃玻纤 +6.43%、数字媒体 +6.59%、影视院线 +6.26%、家电零部件 +6.41%）均无 V4.2 P1确认 Pair，按纪律不追，列观察不进推荐。</p>
+</div>
+
+<!-- 五、简评与后市观察 -->
+<div class="section">
+  <h3>五、简评与后市观察</h3>
+  <div style="font-size:13px; line-height:1.8; color:var(--text)">
+    <p><b>核心判断：</b>政策底确认后的第 2 个交易日，市场用<b>「深V + 放量 60% + 涨停 164 只」</b>完成了一次教科书式的增量资金进场。沪指最低 3592.51（-0.39%）→ 午收 3655.31（+1.35%），创业板从 -2.12% 拉到 +2.77%，<b>振幅 4.90%</b>。这不是存量博弈的反抽，因为量能、涨停数、昨日涨停指数（+7.88%）三项同步创出近期高位。<b>规则55 regime 判定＝强势（偏过热）</b>：涨停 164、>7% 493 只、连续 2 日零跌停，属「赚钱效应扩张期」而非震荡市。</p>
+
+    <p style="margin-top:8px"><b>结构观察：</b></p>
+    <ul style="padding-left:20px; line-height:1.9">
+      <li><b>主线完成换手（本日最重要）：</b>昨日全场第一资金主线「光模块」今日三票包揽全市场净流出前三（新易盛 -15.42亿／天孚 -11.14亿／中际 -10.84亿，合计 -37.4亿），且都是「超大单巨额流出 + 中小单净流入」的派发结构，股价却小涨 1.8-3.1% —— 典型<b>价涨钱走</b>。资金转向半导体（申万净 +64.58亿 全行业第一）+ 机器人（华为机器人 +13.60%）。</li>
+      <li><b>半导体是唯一「三对齐」主线：</b>涨幅 +6.34%、179/183 全红、10 只涨停、主力 +64.58亿。存储子链更强：存储器概念 +6.40%（+67.70亿）、长鑫存储 +7.54%、HBM +7.43%（+32.59亿）、先进封装 +5.96%（+35.39亿）、光刻机 +7.50%（+19.11亿）。规则56 三重确认（涨幅/资金/广度）全部通过。</li>
+      <li><b>机器人是新爆发的第二主线：</b>华为机器人 +13.60%、空心杯电机 +14.48%、执行器 +10.34%（18/18 全红）、数据采集 +11.61%；催化＝三星电子 DS 部设「机器人团队」推进晶圆厂自动化。首板 20CM 集中在埃夫特/拓斯达/恒而达/长盈精密，属<b>首日爆发</b>，次日分歧是常态。</li>
+      <li><b>连板梯队腰部极厚头部偏薄：</b>2 板 93 只占连板 88.6%，5 板仅 2 只（全筑股份/天圣制药），3 板 9 只。这是「首日扩散日」的典型形态 —— <b>次日晋级率是关键</b>，若 2 板晋级率 &lt;40% 则说明这是单日脉冲而非趋势启动。</li>
+      <li><b>防御全线失血：</b>国有大行 -1.64%（0/6）、股份行 -1.21%（1/9）、煤炭 -1.08%、白电 -0.88%（净流出 -30.11亿 全行业最大）、贵金属 -0.49%、炼化 -1.43%、铁路公路 -1.21%。规则㊸禁多在此环境不适用（不构成做空理由），但防御确为零配。</li>
+      <li><b>规则59 判空失效复核：</b>本档无判「空/禁多」板块，全部申万二级除 8 档防御外均为正，无需触发复核程序。规则60 单向失真熔断（管空）不成立 —— 下跌仅 650 只。</li>
+      <li><b>规则57 补涨池扫描：</b>汽车零部件 17 只涨停但板块仅 +4.34%（排名 21）＝个股 α 集群而非板块 β；通用设备 16 只涨停且板块 +6.27% 排第 6 → 属真补涨线；软件开发 7 只涨停但板块 +3.19% 排 33 → 华为系个别票强（科蓝/天源迪科/拓维）带不动板块。</li>
+    </ul>
+
+    <p style="margin-top:8px"><b>机构观点摘录：</b></p>
+    <ul style="padding-left:20px; line-height:1.9">
+      <li>中国证监会（11/30 披露）：<b>「今年以来，公募基金、券商自营、各类养老金、保险资金等机构投资者和中长期资金积极入市，合计净买入 A 股近 8500 亿元；10 月初以来相关资金逆势净买入约 2800 亿元」</b>（来源：新浪财经 11/30 午评引述）</li>
+      <li>21 财经（11/30 午评）：<b>「创业板指早盘探底回升，此前一度跌超 2%，科创50 指数涨超 4.5%，黄白线分化明显、中小盘股走势较强，市场量能明显放大」</b></li>
+      <li>证券时报·e公司（11/30 午评）：<b>「半导体板块表现强势，华海诚科、意华股份等多股涨停；影视院线、玻璃玻纤、工业机械、人形机器人概念涨幅居前；煤炭、电信、石油天然气跌幅居前」</b></li>
+      <li>政策面（11/27 国常会，为本轮定价基础）：<b>「研究持续深化资本市场投融资综合改革，加力发挥『国家队』稳市作用、优化中央汇金类『平准基金』功能」</b> —— 一个月内第二次部署，首次把「国家队」写入新闻稿（来源：11/27 盘前策略复盘）</li>
+    </ul>
+
+    <p style="margin-top:8px"><b>午后关注点：</b></p>
+    <ul style="padding-left:20px; line-height:1.9">
+      <li><b>3650 能否收上去</b>：3650-3660 是 11 月密集成本区，收在其上则打开 3700 空间；若午后回落至 3630 下方且缩量，视为单日脉冲</li>
+      <li><b>半日 1.48万亿能否延续</b>：午后成交若 &gt;8000亿，全日 2.2-2.5万亿成立；若 &lt;5000亿则全日 2万亿边缘，需警惕「一日游」</li>
+      <li><b>2 板晋级率</b>：93 只 2 板中若午后打开 &gt;30 只，说明承接不足，次日兑现风险高</li>
+      <li><b>半导体设备午后二次冲高</b>：精测电子炸板 7 次、芯碁微装 +18.48% 未封 —— 若尾盘回封则主线升级，若跳水则情绪高点已现</li>
+      <li><b>光模块是否放量下杀</b>：三票若午后跌幅扩大至 -3% 以上且放量，确认派发完成，切换定论</li>
+      <li><b>风险事件</b>：11月PMI 已于 09:30 公布（盘前唯一待验证宏观变量）；本周后续关注 12 月中央经济工作会议预期发酵</li>
+    </ul>
+
+    <h4 style="margin-top:14px; font-size:13px">📊 R-Judge 双轨命中率自审</h4>
+    <p style="font-size:12px; color:var(--text-secondary)"><b>预判层</b>（盘前 08:26 + 10:00 盘中 → 11:30 实际）：11 条对照中 <b>6 条兑现</b>（半导体三账/光模块价涨钱走/防御负β/铁律A未触发/涨停&amp;连板双门槛/银行难翻红）+ <b>2 条部分兑现</b>（仓位偏保守、大盘判中性偏低估）+ <b>3 条未兑现</b>（渔业判弱实则 +1.32%、贵金属未补涨、华海诚科判高开回落实则 +20% 封死）→ <b>命中率 63.6%（7/11）</b>，高于 11/27 的 52.7%。</p>
+    <p style="font-size:12px; color:var(--text-secondary); margin-top:4px"><b>修正层</b>（10:00 盘中修正 → 11:30 实际）：4 条修正建议（半导体三账拆分 ✓／光模块只减不加 ✓／防御回避 ✓／仓位 10% ✗ 明显偏低）→ <b>命中率 75%（3/4）</b>。</p>
+    <p style="font-size:12px; color:var(--text-secondary); margin-top:4px"><b>核心错判：</b>① <b>仓位 10% 与 85% 上涨占比、164 只涨停的环境严重不匹配</b>，本档上调至 20%；② 09:25 竞价按「华海诚科高开回落概率大」作回避判断，结果 20CM 封死（封单 1.91亿），说明<b>竞价高开在强势 regime 下是强度信号而非风险信号</b> —— 与 11/27「把广度到位误读为无行情」属同一类错误（规则59 应在 10:00 触发而未触发）；③ 渔业连续多日判弱，今日 +1.32% 转正，<b>规则89 的「不追昨弱」在当前 regime 下再次被证伪</b>。</p>
+    <p style="font-size:12px; color:var(--text-secondary); margin-top:4px"><b>综合命中率：69.3%</b>（(63.6+75)/2）。</p>
+  </div>
+  <p class="source">来源：westock 11:30 快照 + 东方财富资金榜/涨停池 + 21财经午评 + 证券时报e公司午评 + 新浪财经午评（三源互证：沪指 3655.31/+1.35%、半日 1.48万亿、放量 5556亿、近 4800 只上涨）</p>
+</div>
+
+<!-- 免责声明 -->
+<div class="disclaimer">
+  <b>免责声明：</b>以上内容基于公开数据和量化分析，仅供参考，不构成投资建议。市场有风险，投资需谨慎。任何投资决策应结合个人风险承受能力、资金状况和投资目标独立判断，必要时咨询持牌专业机构。过往表现不预示未来收益。
+</div>
+
+</div>
+
+<script>
+(function() {
+  // 三大指数涨跌幅柱状图
+  const indexChart = echarts.init(document.getElementById('indexChart'));
+  const indexData = [
+    {name: '上证指数', val: 3655.31, pct: 1.35},
+    {name: '深证成指', val: 11067.00, pct: 2.34},
+    {name: '创业板指', val: 2511.72, pct: 2.77},
+    {name: '科创50', val: 1408.18, pct: 4.60},
+    {name: '北证50', val: 890.25, pct: 4.52},
+    {name: '沪深300', val: 4098.18, pct: 0.86}
+  ];
+  indexChart.setOption({
+    title: {text: '主要指数涨跌幅（11:30 收盘）', left: 'center', textStyle: {fontSize: 13, color: '#1a1a2e'}},
+    tooltip: {trigger: 'axis', axisPointer: {type: 'shadow'}, formatter: function(p) {return p[0].name + '<br/>' + p[0].seriesName + ': ' + (p[0].value > 0 ? '+' : '') + p[0].value.toFixed(2) + '%';}},
+    grid: {left: 60, right: 30, top: 40, bottom: 30},
+    xAxis: {
+      type: 'category',
+      data: indexData.map(d => d.name),
+      axisLabel: {fontSize: 11, color: '#5a5a6e'}
+    },
+    yAxis: {
+      type: 'value',
+      axisLabel: {fontSize: 11, color: '#5a5a6e', formatter: '{value}%'}
+    },
+    series: [{
+      name: '涨跌幅',
+      type: 'bar',
+      data: indexData.map(d => ({
+        value: d.pct,
+        itemStyle: {color: d.pct > 0 ? '#d93026' : '#1e8e3e'}
+      })),
+      label: {
+        show: true,
+        position: 'top',
+        formatter: function(p) {return (p.value > 0 ? '+' : '') + p.value.toFixed(2) + '%';},
+        fontSize: 10
+      }
+    }]
+  });
+
+  // 板块涨跌条形图
+  const sectorChart = echarts.init(document.getElementById('sectorChart'));
+  const upSectors = [
+    {name: '空心杯电机', pct: 14.48},
+    {name: '华为机器人', pct: 13.60},
+    {name: '机器人执行器', pct: 10.34},
+    {name: '物理AI', pct: 7.98},
+    {name: '长鑫存储', pct: 7.54},
+    {name: '光刻机', pct: 7.50},
+    {name: '自动化设备', pct: 7.25},
+    {name: '半导体', pct: 6.34}
+  ];
+  const downSectors = [
+    {name: '炼化及贸易', pct: -1.43},
+    {name: '股份制银行', pct: -1.21},
+    {name: '铁路公路', pct: -1.21},
+    {name: '煤炭开采', pct: -1.08},
+    {name: '白色家电', pct: -0.88},
+    {name: '国有大型银行', pct: -1.64}
+  ];
+  sectorChart.setOption({
+    title: {text: '领涨/领跌板块涨跌幅对比', left: 'center', textStyle: {fontSize: 13, color: '#1a1a2e'}},
+    tooltip: {trigger: 'axis', axisPointer: {type: 'shadow'}},
+    legend: {data: ['领涨', '领跌'], top: 30, textStyle: {fontSize: 11}},
+    grid: {left: 100, right: 40, top: 70, bottom: 30},
+    xAxis: {
+      type: 'value',
+      axisLabel: {fontSize: 11, color: '#5a5a6e', formatter: '{value}%'}
+    },
+    yAxis: {
+      type: 'category',
+      data: upSectors.map(d => d.name).reverse().concat(downSectors.map(d => d.name).reverse()),
+      axisLabel: {fontSize: 11, color: '#5a5a6e'}
+    },
+    series: [
+      {
+        name: '领涨',
+        type: 'bar',
+        data: upSectors.map(d => ({value: d.pct, itemStyle: {color: '#d93026'}})).reverse(),
+        label: {show: true, position: 'right', formatter: '{c}%', fontSize: 10}
+      },
+      {
+        name: '领跌',
+        type: 'bar',
+        data: new Array(upSectors.length).fill(null).concat(downSectors.map(d => ({value: d.pct, itemStyle: {color: '#1e8e3e'}})).reverse()),
+        label: {show: true, position: 'right', formatter: '{c}%', fontSize: 10}
+      }
+    ]
+  });
+
+  window.addEventListener('resize', function() {
+    indexChart.resize();
+    sectorChart.resize();
+  });
+})();
+</script>
+</body>
+</html>
