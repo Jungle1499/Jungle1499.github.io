@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>每日盘前策略 · 2026-12-03</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #eef1f6; color: #1c2430; line-height: 1.65;
+    -webkit-font-smoothing: antialiased; padding: 12px 8px 40px;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; }
+  .block-white { background: #fff; border-radius: 12px; padding: 18px 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(13,71,161,.07); }
+  .block-panel { background: #f5f7fb; border-radius: 12px; padding: 16px; margin-bottom: 14px; border-left: 4px solid #0d47a1; }
+  .dark-card { background: #17212f; color: #e8eef7; border-radius: 12px; padding: 18px 16px; margin-bottom: 14px; box-shadow: 0 4px 14px rgba(11,20,32,.35); }
+  .dark-card .dc-title { font-size: 15px; font-weight: 700; color: #7fc4ff; letter-spacing: .5px; margin-bottom: 12px; border-bottom: 1px solid #2b3a4f; padding-bottom: 8px; }
+  .dark-card table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .dark-card th { background: #223047; color: #9fc7f0; font-weight: 600; padding: 6px 8px; text-align: left; }
+  .dark-card td { padding: 6px 8px; border-bottom: 1px solid #263449; color: #dbe6f4; vertical-align: top; }
+  .sec-title { font-size: 16px; font-weight: 700; color: #0d47a1; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+  h1 { font-size: 21px; line-height: 1.4; }
+  .hero { background: linear-gradient(135deg, #0d47a1 0%, #1a237e 55%, #283593 100%); color: #fff; border-radius: 14px; padding: 22px 18px; margin-bottom: 14px; box-shadow: 0 6px 20px rgba(13,71,161,.3); }
+  .hero .date { font-size: 12.5px; opacity: .85; letter-spacing: 1px; }
+  .hero .lyric { font-size: 12.5px; opacity: .9; margin-top: 8px; font-style: italic; border-left: 2px solid rgba(255,255,255,.45); padding-left: 8px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .tag { background: rgba(255,255,255,.17); border: 1px solid rgba(255,255,255,.32); border-radius: 20px; padding: 3px 10px; font-size: 11.5px; }
+  .tag.hot { background: rgba(230,81,0,.9); border-color: #ff8a4c; }
+  table.dt { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.dt th { background: #0d47a1; color: #fff; padding: 7px 8px; text-align: left; font-weight: 600; white-space: nowrap; }
+  table.dt td { padding: 6px 8px; border-bottom: 1px solid #e3e8f0; vertical-align: top; }
+  table.dt tr:nth-child(even) td { background: #fafbfe; }
+  .up { color: #c62828; font-weight: 600; }
+  .dn { color: #2e7d32; font-weight: 600; }
+  .warn { color: #e65100; font-weight: 600; }
+  .neu { color: #546e7a; }
+  .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+  .kpi { background: #f5f7fb; border-radius: 9px; padding: 10px 11px; border-left: 3px solid #0d47a1; }
+  .kpi .k { font-size: 11px; color: #5a6b80; }
+  .kpi .v { font-size: 16px; font-weight: 700; margin-top: 2px; }
+  ul.li { list-style: none; }
+  ul.li li { position: relative; padding-left: 15px; margin-bottom: 7px; font-size: 13px; }
+  ul.li li::before { content: "▸"; position: absolute; left: 0; color: #0d47a1; font-weight: 700; }
+  .chain { border-left: 2px dashed #90a4c4; margin-left: 6px; padding-left: 14px; }
+  .chain-item { position: relative; margin-bottom: 13px; font-size: 13px; }
+  .chain-item::before { content: ""; position: absolute; left: -20px; top: 6px; width: 9px; height: 9px; border-radius: 50%; background: #0d47a1; border: 2px solid #fff; box-shadow: 0 0 0 2px #0d47a1; }
+  .chain-item b { color: #1a237e; }
+  .flow-tag { display: inline-block; font-size: 11px; background: #e3edfb; color: #0d47a1; border-radius: 4px; padding: 1px 5px; margin-right: 4px; font-weight: 600; }
+  .note-box { background: #fff8e1; border-left: 4px solid #e65100; border-radius: 8px; padding: 11px 13px; font-size: 12.5px; margin-top: 12px; }
+  .ok-box { background: #e8f5e9; border-left: 4px solid #2e7d32; border-radius: 8px; padding: 11px 13px; font-size: 12.5px; margin-top: 12px; }
+  .flag { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; background: #0f1825; border: 1px solid #2f4257; border-radius: 6px; padding: 9px 11px; color: #a5e8b0; word-break: break-all; }
+  .footer { text-align: center; font-size: 11.5px; color: #78889c; padding: 18px 8px; line-height: 1.8; }
+  .badge { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 4px; font-weight: 600; }
+  .b-red { background: #fdecea; color: #c62828; }
+  .b-grn { background: #e8f5e9; color: #2e7d32; }
+  .b-org { background: #fff3e0; color: #e65100; }
+  .b-blu { background: #e3edfb; color: #0d47a1; }
+  .summary-p { font-size: 13.5px; margin-bottom: 10px; text-align: justify; }
+  .two-col { display: grid; grid-template-columns: 78px 1fr; gap: 4px 10px; font-size: 12.5px; }
+  .two-col .lbl { color: #5a6b80; }
+  @media (max-width: 420px) {
+    .kpi-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <!-- ============ 1. 标题区 ============ -->
+  <div class="hero">
+    <div class="date">2026年12月3日 · 星期四 · 农历十月廿五（数据日：2026-12-02 收盘）</div>
+    <h1 style="margin-top:6px">每日盘前策略<br><span style="font-size:14px; font-weight:400; opacity:.92">「一日游清算在一天之内完成，主线只剩一条」</span></h1>
+    <div class="lyric">歌名：《孤勇者》<br>「爱你孤身走暗巷，爱你不跪的模样」<br>—— 12/02 跌停从 18 家归零、涨停回 89 家，而 409.66 亿只涌进一条线：国产算力。</div>
+    <div class="tags">
+      <span class="tag">节点：进攻档 · 分歧偏强（质量降级）</span>
+      <span class="tag hot">封板率 26.71% 破 35% 警戒</span>
+      <span class="tag">state v1 · premarket</span>
+      <span class="tag hot">费半 -2.59%（28/30 绿）</span>
+      <span class="tag">超节点 +6.85%（28/28）· 信创 +4.55%（281/292）</span>
+      <span class="tag">10Y美债 5.064%</span>
+    </div>
+  </div>
+
+  <!-- ============ 2. 核心摘要 ============ -->
+  <div class="block-white">
+    <div class="sec-title">📌 核心摘要</div>
+
+    <div style="font-weight:700; color:#1a237e; font-size:13.5px; margin-bottom:6px">一、昨日回顾（承接 12/02 盘面与 12/02 盘前预判）</div>
+    <p class="summary-p">
+      12/02 四大指数集体收涨：上证 <b>3667.76（+0.40%）</b>、深成 11062.43（+0.55%）、创业板 2484.30（+0.62%）、科创50 <b>1397.74（+1.90%）</b>领涨，5 日累计 <b>+17.84%</b>。涨 3803 / 跌 1598（涨股比 68%），涨停 89、跌停 1，两市成交 <b>18183 亿（缩量 812.9 亿 / -4.3%）</b>。昨日跌停 18 家今日 <b>归零到 1 家（ST科蓝，个股造假风险，无板块指向）</b>，抛压局部可消化 —— 一日游清算一天走完，退潮未蔓延。
+    </p>
+    <p class="summary-p">
+      但质量指标是分裂的：<b>封板率仅 26.71%（涨停 89 / 炸板 39）已跌破 35% 警戒线</b>，首板占比 79.8%（71/89），连板梯队 <b>6 板 1 家（证通电子）、5 板 2 家（拓维信息、常山北明）、中间层几乎空缺</b>。所以这不是"全面进攻"，而是 <b>"资金抱团单一主线 + 其余轮动脉冲"</b>：概念层超节点 +6.85%（28/28 全红、主力 +44.84 亿）、华为昇腾 +6.69%（103/106）、信创 +4.55%（281/292、主力 +60.47 亿）、数据安全 +4.81%、网络安全 +4.67% —— 算力/信创单方向吸金 <b>409.66 亿（31 家）</b>，全场第一。
+    </p>
+    <p class="summary-p">
+      <b>昨日自家预判的对错要分清：标的选对了 3 只（中国稀土 +3.36%、南亚新材 +12.34%、双星新材 +5.31%），方向押错了（稀土永磁实际 -0.31%、把算力判成"持有不加 0%"）。</b>
+    </p>
+
+    <div style="font-weight:700; color:#1a237e; font-size:13.5px; margin:14px 0 6px">二、核心信号</div>
+    <p class="summary-p">
+      <b>信号一（正向·最强）：国产算力是唯一有"硬催化 + 资金 + 宽度"三合一的方向。</b>催化是落地的：12/01 DeepSeek 开源 DeepInfer 在华为昇腾平台的生产级推理代码（系统优化核心算子、通信与内存管理、推理调度）；11/30 华为云灵衢昇腾 950 智算集群全球商用上线。宽度是极端的：超节点 28/28、算力一体机 36/36、华为鲲鹏 160/166、信创 281/292 —— <b>全红不是"分歧"，是集体定价</b>。
+    </p>
+    <p class="summary-p">
+      <b>信号二（反向·最需要警惕）：封板率 26.71% 与涨停 89 家自相矛盾。</b>涨停多但封不住，说明 <b>资金在盘中反复试探、承接不坚决</b>；配合"5 板以上只有 3 只、中间层空缺"，一旦头部三只（证通 6 板 / 拓维 5 板 / 常山 5 板）炸板，整条线没有第二梯队接棒 —— 这是今天最大的单点风险。
+    </p>
+    <p class="summary-p">
+      <b>信号三（外盘·分层）：费半 -2.59%（30 只成分股 28 只绿）、存储链 -1.65%~-4.16%、Coherent -2%、康宁 -2%，但软件链是 A 股内生逻辑。</b>必须拆开看：<b>硬件（半导体/存储/光模块/CPO）今日承压，软件（信创/数据安全/IT服务）不吃这份外盘</b>。昨日 A 股涨硬件吃的是"12/01 费半 +4.71%"的映射，今天这份映射反转了。
+    </p>
+    <p class="summary-p">
+      <b>信号四（证伪）：稀土一日游确认。</b>12/01 稀土 10 家涨停 106.41 亿，12/02 只剩北矿科技 1 家（2 板），北方稀土 <b>-0.31%</b>、中稀有色 -2.60% 全部断板。这条线由"新主线候选"降级为"轮动脉冲"，昨日建仓的今日必须逢反抽减。
+    </p>
+
+    <div style="font-weight:700; color:#1a237e; font-size:13.5px; margin:14px 0 6px">三、今日展望</div>
+    <p class="summary-p">
+      <b>结论：进攻档但只做一条线，总仓 4 成上限，主攻国产算力软件（信创集成 / 军工电子），硬件链 0 仓不动。</b>理由：① 情绪结构支持进攻（跌停归零、昨日涨停溢价 +2.66% 正、涨股比 68%）；② 但封板率破位 + 头部三只 5 板孤峰 → 不能满仓押注；③ 外盘费半 -2.59% 直接打在昨日最强的硬件链上，今日硬件只减不加；④ 12/03 黄仁勋赴参议院银行委员会听证是当日事件窗口，结果未知，仓位必须留余地。
+    </p>
+    <p class="summary-p">
+      <b>具体动作：</b>① 信创集成（神州数码 / 东华软件）3-6%，认"20 日未透支"的那只；② 军工电子（航天环宇）2%，吃"低换手 + 20 日 -13.59% 干净"的补涨；③ 通信设备（中威电子）1.5% 只回踩；④ <b>昨日稀土持仓今日逢反抽减，不等二波</b>；⑤ 半导体 / 存储 / 光模块 / CPO 今日 0 仓，持仓逢反弹减；⑥ 5 板三巨头只作情绪温度计，不作买入标的。
+    </p>
+
+    <div class="ok-box" style="margin-top:10px; background:#e3edfb; border-left-color:#0d47a1">
+      <b>内置回测（12/02 盘前 → 12/02 收盘）：🏆 4 只 3✅1◐0❌（命中率 87.5%）；方向表 12 行 2✅2◐8❌（25.0%）；合计 5✅3◐8❌，命中率 40.6%。</b><br>
+      <b>R-Judge 归因：</b>① <b class="warn">判错</b>——把 12/01 "资源单日爆发"当主线延续，对 12/02 科技链反包零预判，根因是「T-1 板块方向线性外推」（12/01 半导体 -2.73%、信创 -1.85% 为负 → 判"科技不做"），未识别 12/01 是洗盘、12/02 是反包日。② <b class="warn">漏判</b>——科创50 5 日 +17.84% 被当成"高估值风险"，实际是主升加速；华为算力两个硬催化（DeepSeek 开源 DeepInfer / 昇腾 950 商用）完全未纳入。③ <b class="warn">执行错</b>——🏆 4 只全落在资源链，组合与当日最强方向（算力 31 家 409.66 亿）完全错配。<br>
+      <b>纠错闭环（已落到今日）：</b>今日把算力软件列第一主线（8-10%），但 <b>不追昨日已 5 板的龙头</b>，改打"信创集成 + 军工电子"这类二线未透支腿（东华软件 20 日仅 +6.68%）；同时把昨日"稀土做多"直接改为"回避·证伪"。
+    </div>
+  </div>
+
+  <!-- ============ +DIFF1 · 今日核心看好标的 ============ -->
+  <div class="block-white">
+    <div class="sec-title">🏆 今日核心看好标的（V4.2 自然筛选 · 共 5 只）</div>
+    <p style="font-size:12.5px; color:#5a6b80; margin-bottom:10px">
+      筛选口径：只取 V4.2 <b>P1确认 / P2预警</b>（buyable）的 Pair，P3确认/P3预警一票否决，同一股票跨 Pair 取最高态。本次 run_v42 实跑 <b>8 组</b>同细分 Pair（基准 2026-12-02 收盘；同业务 + 市值差 ≤5 倍 + 当日涨幅 Top2），输出 <b>P1确认 4 组 / P2预警 3 组 / P3预警 1 组</b>。在此之上叠加六道门：
+      ① <b>板块同向为正</b>（概念层复核：超节点 +6.85%（28/28）、华为昇腾 +6.69%（103/106）、信创 +4.55%（281/292）、数据安全 +4.81%、军工信息化 +3.83%、卫星互联网 +4.02% 通过；稀土永磁 -0.31%（24/64）、贵金属 -1.33%、煤炭 -0.84%、保险 -1.17% 否决）；
+      ② <b>外盘不冲击</b>（费半 <b class="dn">-2.59%</b> 为负 → 硬件链（半导体/存储/光模块/CPO）全部降档，软件链（信创/数据安全/IT服务）内生逻辑不受此条否决，但须在仓位与止损上留痕）；
+      ③ <b>竞价不高开 &gt;3%</b>（盘前不可知，9:21 竞价快照必须复核；高开 &gt;3% 一律不打）；
+      ④ <b>换手 &lt;25%</b>（淘汰 <b>拓维信息 26.52%</b>、<b>证通电子 52.04%</b>）；
+      ⑤ <b>规则 89 不触发</b>（ADJ 32.14&gt;20 ✓ / 涨停 89&gt;60 ✓ / 缩量 4.3%&lt;10% ✓ / 跌停 1&lt;20 ✓，四项 0 项成立）；
+      ⑥ <b>个股主力资金为正</b>（淘汰 <b>证通电子 -4.90 亿</b>（超大单 -3.71 亿、小单 +3.98 亿＝典型高位派发）、覆铜板链主力 -7.52 亿）。
+      最终保留 <b>5 只，合计 11.5%</b>。
+    </p>
+
+    <div style="font-size:13px; line-height:2.0; margin-bottom:14px">
+      <div><b>1. 神州数码 sz000034</b> ｜ <b>P1确认（信创集成 Pair leader）</b>（「神州数码×东华软件」：11/27 D0 触发（A +9.99% / B +9.98%）→ 11/30 D1 同一只连涨确认 P1确认，累计 A +20.02% / B +15.36% → leader 定死 <b>A 神州数码</b>）｜ 信创 281/292 全红、主力 +60.47 亿，它是这条线里 <b>「涨停 + 换手 3.09% + 主力 +3.14 亿（超大单 +3.69 亿、小单 -1.72 亿）」三合一</b>的品种：涨停但换手只有 3%，说明卖压极轻、不是靠放量砸出来的板；超大单买、小单卖，是机构接散户的筹码交换 ｜ 5 日 <b>+37.38%</b>、20 日 <b>+24.74%</b>、60 日 +9.77%。⚠️ 留痕：5 日涨幅已不算低，属"启动后第一加速"，故给 3.0%、<b>只在 25.00 以下（-4.5%）回踩接，高开 &gt;3% 不打</b>。</div>
+      <div><b>2. 东华软件 sz002065</b> ｜ <b>P1确认（同 Pair follower）</b>（同上，状态与 leader 同取 P1确认）｜ 它是这 5 只里 <b>位置最干净的一只</b>：5 日 +23.80%、<b>20 日仅 +6.68%</b>、60 日 <b>-5.49%</b> —— 意味着它还没走完第一波、不是加速段尾巴；12/02 涨停 6.71，主力 <b>+2.04 亿</b>（超大单 +1.99 亿、小单 -1.65 亿，同为大单买散户卖）、换手仅 3.73%、市值 215 亿（信创集成里市值不大不小，弹性与流动性平衡）｜ 板块同一逻辑但"未透支"优于"已加速"，这是今日<b>风险收益比最好的一只</b>，给 3.0%。⚠️ 留痕：PE 60.69 偏高，止损必须硬执行（6.16，-8.2%）。</div>
+      <div><b>3. 先进数通 sz300541</b> ｜ <b>P1确认（IT服务 Pair leader）</b>（「飞利信×先进数通」：11/26 D0 触发（A 飞利信 +7.83% / B 先进数通 +1.02%）→ 11/27 同一只连涨确认，累计 A +15.62% / B <b>+18.52%</b> → leader 定死 <b>B 先进数通</b>）｜ 12/02 20cm 涨停 11.34，主力 +1.23 亿（超大单 +1.27 亿）、换手 15.05%、市值仅 <b>48.8 亿</b> —— 小市值 + 20cm 弹性，是"超节点 / 算力一体机"这类概念里最容易被资金点火的体量 ｜ 5 日 +44.27%、20 日 +26.85%。⚠️ 留痕：5 日 +44% 已进入加速区，且同板块（IT服务）与飞利信合计配额，故只给 2.0%、<b>只在 10.60 以下接</b>。</div>
+      <div><b>4. 航天环宇 sh688523</b> ｜ <b>P1确认（军工电子 Pair 搭档）</b>（「智明达×航天环宇」：11/27 D0（A +20.00% / B +11.21%）→ 11/30 同一只连涨确认 P1确认，累计 A +39.99% / B +19.39% → leader 定死 <b>A 智明达</b>；航天环宇为 follower，状态同 P1确认）｜ 选它而不选 leader 智明达，理由是<b>结构干净度差一个量级</b>：智明达 5 日 <b>+77.40%</b>（极端加速段，按"加速段不追"剔除），航天环宇 5 日 +23.21%、<b>20 日 -13.59%</b>（仍在负区间、完全未透支）、换手仅 <b>2.48%</b>、主力 +0.34 亿（超大单 +0.16 亿）；军工电子 58/60、航天装备Ⅱ 9/9、卫星互联网 +4.02%（主力 +45.42 亿）三套口径同向 ｜ 5 日 +23.21%、60 日 -21.60%，是"低位启动 + 板块全红"的组合，给 2.0%。⚠️ 留痕：PE 为负（-2381.56，亏损），纯题材驱动，止损必须硬（30.00，-7.7%）。</div>
+      <div><b>5. 中威电子 sz300270</b> ｜ <b>P2预警（通信设备 Pair leader）</b>（「中威电子×南凌科技」：11/27 D0（A +12.37% / B +11.55%）→ 11/30 D1 确认 P1确认，累计 A +18.34% / B +15.53% → leader 定死 <b>A 中威电子</b>；12/01 补涨强 → P2预警 = <b>可买态</b>）｜ 20cm 涨停 9.36，换手 7.38%、主力 +0.52 亿（超大单 +0.54 亿）、市值仅 28.3 亿 —— 是 5 只里市值最小、弹性最大的；交换机概念 +4.63%（33/34）、VPN +6.58%、IPV6 +5.60% 同向 ｜ 5 日 +37.04%、20 日 +12.50%。⚠️ 留痕：<b>10 日主力 -0.21 亿、20 日 -0.35 亿</b>，中期资金未修复，只是当日转正，故只给 1.5%、<b>只在 8.65 以下接</b>。</div>
+    </div>
+
+    <div class="scroll">
+      <table class="dt" style="min-width:620px">
+        <thead><tr><th>标的</th><th>V4.2 阶段</th><th>收盘 / 涨跌（12/02）</th><th>推荐原因（一句）</th><th>建议仓位 / 止损锚</th></tr></thead>
+        <tbody>
+          <tr><td><b>神州数码</b><br>sz000034</td><td>P1确认<br><span style="color:#5a6b80;font-size:11px">信创集成 leader</span></td><td>26.17 / <b class="up">+10.00%</b></td><td>涨停 + 换手仅 3.09% + 主力 +3.14亿（超大单 +3.69亿 / 小单 -1.72亿）；信创 281/292 全红</td><td><b>3.0%</b> / 24.07</td></tr>
+          <tr><td><b>东华软件</b><br>sz002065</td><td>P1确认<br><span style="color:#5a6b80;font-size:11px">信创集成 follower</span></td><td>6.71 / <b class="up">+10.00%</b></td><td>位置最干净：20日仅 +6.68% / 60日 -5.49%，未走完第一波；换手 3.73%、主力 +2.04亿</td><td><b>3.0%</b> / 6.16</td></tr>
+          <tr><td><b>先进数通</b><br>sz300541</td><td>P1确认<br><span style="color:#5a6b80;font-size:11px">IT服务 leader</span></td><td>11.34 / <b class="up">+20.00%</b></td><td>20cm + 市值 48.8亿 弹性；主力 +1.23亿（超大单 +1.27亿）、换手 15.05%</td><td><b>2.0%</b> / 10.43</td></tr>
+          <tr><td><b>航天环宇</b><br>sh688523</td><td>P1确认<br><span style="color:#5a6b80;font-size:11px">军工电子 follower</span></td><td>32.49 / <b class="up">+8.30%</b></td><td>20日 -13.59% 完全未透支 + 换手仅 2.48%；军工电子 58/60、卫星互联网 +4.02%</td><td><b>2.0%</b> / 29.89</td></tr>
+          <tr><td><b>中威电子</b><br>sz300270</td><td>P2预警<br><span style="color:#5a6b80;font-size:11px">通信设备 leader</span></td><td>9.36 / <b class="up">+20.00%</b></td><td>市值 28.3亿 最小弹性最大；主力 +0.52亿、换手 7.38%；交换机 +4.63%（33/34）</td><td><b>1.5%</b> / 8.61</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="font-size:12px; color:#5a6b80; margin-top:10px; line-height:1.75">
+      <b>剔除留痕</b>（全部可追溯，禁事后改口）：<b>证通电子 sz002197</b>（6 板，run_v42=P2预警 属可买态，但主力 <b class="dn">-4.90 亿</b>、超大单 <b class="dn">-3.71 亿</b>、小单 <b class="up">+3.98 亿</b>＝教科书级高位派发，且换手 <b>52.04%</b> → 资金门 + 换手门双杀）｜<b>拓维信息 sz002261</b>（5 板龙头 P2预警，主力 +5.19 亿为全场第 10、资金门通过，但换手 <b>26.52%</b> &gt;25% 触换手门 → 只作情绪温度计，不作买入标的）｜<b>常山北明 sz000158</b>（5 板一字板，换手仅 1.86%，<b>竞价排不进去、买到即接盘</b>，不推荐）｜<b>创意信息 sz300366</b>（创意信息×飞利信 = <b>P3预警</b>，一票否决；另 12/01 停牌，按 V4.2 数据规则应重配 Pair，此处仅留痕）｜<b>飞利信 sz300287</b>（飞利信×先进数通 = P1确认，但创意信息×飞利信 = P3预警，双口径分歧；且 5 日 +37.39%、换手 21.54%，与先进数通同板块超配额 → 只留 leader）｜<b>智明达 sh688636</b>（P1确认、主力 +0.91 亿、换手 16.2% 均合规，但 5 日 <b>+77.40%</b> 属极端加速段，按"加速段不追"剔除，只观察）｜<b>南亚新材 sh688519</b>（+12.34%，但覆铜板概念主力 <b>-7.52 亿</b>＝价涨钱走，资金门淘汰）｜<b>光迅科技 sz002281</b>（4 板，光迅×华胜天成为<b>跨细分误配</b>（光模块 vs 算力集成），按铁律不采信不定级；且费半 -2.59% 压制）｜<b>四川长虹 sh600839</b>（黑色家电 +5.51% 领涨，但板块仅 7/9、20 日 +49.8%，属家电个股 α 而非算力 β）｜<b>方邦股份 sh688020</b>（+19.99%，覆铜板，与南亚新材市值差 7.2 倍 &gt;5 倍，不配对不定级）。
+    </div>
+
+    <div class="ok-box" style="margin-top:12px">
+      <b>综合观察：以上 5 只为今日核心看好，方向 = 多（限国产算力软件 + 军工电子，硬件链不做），单票仓位上限 3.0%，合计 11.5%，单板块（信创）≤6.0%。</b>
+    </div>
+  </div>
+
+  <!-- ============ 3. 决策逻辑链 ============ -->
+  <div class="block-panel">
+    <div class="sec-title">🔗 决策逻辑链</div>
+    <div class="chain">
+
+      <div class="chain-item">
+        <span class="flow-tag">数据</span><b>普涨成立，但封板率破位。</b>12/02 四大指数全涨（沪 +0.40% / 深 +0.55% / 创 +0.62% / 科创50 <b>+1.90%</b>），涨 3803 / 跌 1598（68%），涨停 89 / 跌停 1 / 炸板 39，成交 18183 亿（缩 812.9 亿）。<br>
+        <span class="flow-tag">分析</span>涨停回到 89 家 + 跌停从 18 归零 = 抛压出清、情绪修复；但 <b>封板率 26.71%（&lt;35% 警戒）</b>说明封单质量差、承接不坚决；缩量 4.3% 说明增量资金没进来，是存量博弈。<br>
+        <span class="flow-tag">判断</span>这不是"全面进攻"，是 <b>进攻档·分歧偏强（质量降级）</b>：可以做，但不能重仓，且必须只做最强的那一条线。<br>
+        <span class="flow-tag">行动</span>总仓 ≤40%，主攻 8-10%，其余全观察；10:00 前若涨停 &lt;45 且封板率 &lt;25%，立即降半仓。
+      </div>
+
+      <div class="chain-item">
+        <span class="flow-tag">数据</span><b>宽度极端的单主线抱团。</b>概念层：超节点 +6.85%（<b>28/28</b>、主力 +44.84 亿、5 日 +133.9 亿）、算力一体机 +5.99%（<b>36/36</b>）、华为鲲鹏 +5.47%（<b>160/166</b>）、信创 +4.55%（<b>281/292</b>、主力 +60.47 亿）、华为昇腾 +6.69%（103/106、主力 +47.86 亿）、数据安全 +4.81%（159/170）、网络安全 +4.67%（187/198）。<br>
+        <span class="flow-tag">分析</span>281/292 全红不是"板块内分化"，是<b>整条链被集体定价</b>；主力单日净流入 40-60 亿级、5 日累计 130 亿级，这不是脉冲是趋势资金。反证：稀土永磁 -0.31%（24/64）主力 -2.90 亿、贵金属 -1.33%、煤炭 -0.84% —— <b>资金是从资源线抽到算力线，不是全面普涨</b>。<br>
+        <span class="flow-tag">判断</span>国产算力（信创 / 昇腾 / 超节点）是 12/02 唯一主线，且是<b>第 2 日</b>（第 1 日是 12/01 盘中转强），处在"启动后第一加速"而非末端。<br>
+        <span class="flow-tag">行动</span>主攻 8-10% 集中在这条线；硬件子链（存储/光模块）因外盘降档，只做软件子链（信创集成/IT服务/数据安全）。
+      </div>
+
+      <div class="chain-item">
+        <span class="flow-tag">数据</span><b>接力有溢价，首板无溢价。</b>lb_idx_chg 实测（westock 概念「昨日涨停」当日涨跌幅）= <b>+2.66%</b>（45/71）；交叉验证「昨日连板」<b>+4.77%</b>（20/23）、「昨日触板」+3.23%（28/55）、「昨日首板」+1.59%（21/43）、「昨日高换手」+2.27%（101/145）。<br>
+        <span class="flow-tag">分析</span>连板溢价（+4.77%）≫ 首板溢价（+1.59%），说明 <b>资金只认"已经在板上的"，不认"昨天刚首板的"</b>；首板溢价 1.59% 低于"能覆盖次日冲高卖出成本"的门槛，打首板是负期望。<br>
+        <span class="flow-tag">判断</span>今日结构是"<b>龙头溢价、跟风无溢价</b>"，追首板/追二线跟风是最差的动作。<br>
+        <span class="flow-tag">行动</span>只做 V4.2 已确认的 Pair 内标的（神州数码 / 东华软件 / 先进数通 / 航天环宇 / 中威电子），<b>禁止临盘打首板</b>；5 板三巨头只观察不参与。
+      </div>
+
+      <div class="chain-item">
+        <span class="flow-tag">数据</span><b>外盘对硬件链是压制，对软件链是中性。</b>费半 <b class="dn">-2.59%</b>（9626.80，30 只成分股 28 只绿）：英伟达 -3.00%、英特尔 -3.26%、ARM -3.15%、高通 -2.38%、台积电 -2.01%；存储链西数 -4.16%、闪迪 -4.05%、希捷 -2.74%、SK海力士 -1.94%、美光 -1.65%；光通信 Coherent -2%、康宁 -2%。同时 10Y 美债 5.064%（+0.40bp）、美元指数 104.839（+0.11%）。<br>
+        <span class="flow-tag">分析</span>昨日 A 股硬件链涨（元件 +3.53%、半导体 +2.26%、光迅 4 板）吃的是 <b>12/01 费半 +4.71%</b> 的映射；今天这份映射反向，<b>硬件链要回吐溢价</b>。而信创/数据安全/IT服务是 A 股内生逻辑（DeepSeek 开源 DeepInfer、昇腾 950 商用），不吃这份外盘。<br>
+        <span class="flow-tag">判断</span>今日必须<b>"软硬分离"</b>：硬件（半导体/存储/光模块/CPO）0 仓 + 持仓逢反弹减；软件（信创/数据安全/IT服务）照做。<br>
+        <span class="flow-tag">行动</span>硬件链不新开；昨日若持有光迅/存储类，今日反弹即减；软件链按 🏆 名单执行。
+      </div>
+
+      <div class="chain-item">
+        <span class="flow-tag">数据</span><b>稀土一日游被证伪。</b>稀土永磁概念 12/02 <b>-0.31%</b>（24/64）、主力 <b>-2.90 亿</b>；北方稀土 -0.31%（断板）、中稀有色 -2.60%、中国稀土 +3.36%（未封板）、盛和资源 +5.29%；12/01 的 10 家涨停今日只剩北矿科技 1 家（2 板）。<br>
+        <span class="flow-tag">分析</span>昨日盘前把稀土列为"72 分·做多·3.5%"是错的：<b>单日爆发 + 次日仅剩 1 家连板 + 龙头断板 + 概念转负</b>＝典型轮动脉冲，不构成主线。资金是撤出（不是砸盘），但撤出就是不接。<br>
+        <span class="flow-tag">判断</span>稀土由"新主线候选"降级为"轮动脉冲"，今日 <b>0 仓、不补仓、不等二波</b>；昨日持仓逢反抽减。<br>
+        <span class="flow-tag">行动</span>方向表给 30 分·回避·证伪；纠错闭环同步写进核心摘要（见上）。
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============ 4. 盘前30秒速览 ============ -->
+  <div class="block-white">
+    <div class="sec-title">⚡ 盘前 30 秒速览</div>
+    <div class="tags" style="margin-top:0">
+      <span class="tag" style="background:#fdecea; color:#c62828; border-color:#f5c6c2">上证 3667.76 <b>+0.40%</b></span>
+      <span class="tag" style="background:#fdecea; color:#c62828; border-color:#f5c6c2">科创50 <b>+1.90%</b>（5日 +17.84%）</span>
+      <span class="tag" style="background:#fdecea; color:#c62828; border-color:#f5c6c2">涨停 <b>89</b> / 跌停 <b>1</b></span>
+      <span class="tag hot">封板率 <b>26.71%</b>（炸板 39）</span>
+      <span class="tag" style="background:#f5f7fb; color:#546e7a; border-color:#d5dde8">成交 <b>1.82 万亿</b>（-813 亿）</span>
+      <span class="tag" style="background:#e8f5e9; color:#2e7d32; border-color:#c8e6c9">超节点 <b>+6.85%</b>（28/28）</span>
+      <span class="tag" style="background:#e8f5e9; color:#2e7d32; border-color:#c8e6c9">信创 <b>+4.55%</b>（281/292）</span>
+      <span class="tag" style="background:#e8f5e9; color:#2e7d32; border-color:#c8e6c9">昨日涨停溢价 <b>+2.66%</b></span>
+      <span class="tag" style="background:#e8f5e9; color:#2e7d32; border-color:#c8e6c9">昨日连板溢价 <b>+4.77%</b></span>
+      <span class="tag" style="background:#fdecea; color:#c62828; border-color:#f5c6c2">费半 <b>-2.59%</b>（28/30 绿）</span>
+      <span class="tag" style="background:#f5f7fb; color:#546e7a; border-color:#d5dde8">10Y美债 <b>5.064%</b></span>
+      <span class="tag" style="background:#fff3e0; color:#e65100; border-color:#ffe0b2">稀土永磁 <b>-0.31%</b>（一日游）</span>
+    </div>
+    <div class="note-box" style="margin-top:12px">
+      <b>锚位（今日必须盯的 5 个价）：</b>① <b>神州数码 26.17</b>（-3% 即 25.38，破了今日不接）；② <b>东华软件 6.71</b>（-3% 即 6.51，破了不接）；③ <b>先进数通 11.34</b>（20cm 品种，-6% 即 10.66，波动大只回踩）；④ <b>航天环宇 32.49</b>（-3% 即 31.52）；⑤ <b>中威电子 9.36</b>（20cm 品种，-6% 即 8.80）。
+      <br><b>9:21 竞价必查三件事：</b>① 目标票是否高开 &gt;3%（是则放弃当日买入）；② 拓维信息 / 常山北明 / 证通电子 三只 5-6 板龙头是否高开（高开 &lt;2% 或低开＝分歧，全仓降半）；③ 信创概念竞价整体方向（若概念低开 &gt;1%，本方向当日不做）。
+    </div>
+  </div>
+
+  <!-- ============ 5. 节点狩猎·盘前定位 ============ -->
+  <div class="dark-card">
+    <div class="dc-title">🎯 节点狩猎 · 盘前定位　<span style="font-size:11px; color:#8fa8c4; font-weight:400">state v1 / writer=premarket / validate ok</span></div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px">
+      <div style="background:#0f1825; border-radius:9px; padding:11px; border-left:3px solid #7fc4ff">
+        <div style="font-size:11px; color:#8fa8c4">节点类型</div>
+        <div style="font-size:17px; font-weight:700; color:#7fc4ff; margin-top:2px">进攻档</div>
+        <div style="font-size:11.5px; color:#b6c8dd; margin-top:2px">置信：中高 · 一日游清算后修复</div>
+      </div>
+      <div style="background:#0f1825; border-radius:9px; padding:11px; border-left:3px solid #ffb74d">
+        <div style="font-size:11px; color:#8fa8c4">情绪位置</div>
+        <div style="font-size:17px; font-weight:700; color:#ffb74d; margin-top:2px">分歧偏强（质量降级）</div>
+        <div style="font-size:11.5px; color:#b6c8dd; margin-top:2px">涨停 89 · 封板率 26.71% · 中间层空缺</div>
+      </div>
+    </div>
+
+    <table>
+      <tr><th style="width:92px">项</th><th>读数 / 依据</th></tr>
+      <tr>
+        <td>指数方向</td>
+        <td><b style="color:#7fc4ff">up（维持 · 修复型转进攻，仍未成趋势）</b><br>
+        沪指 <b>3667.76</b>（+0.40%）｜MA5 <b>3615.77</b>（距 +1.44%）｜MA10 <b>3575.40</b>｜MA20 <b>3608.17</b>（站上）<br>
+        3 日累计 <b>+1.70%</b>（3606.49→3667.76）｜成交 1.82 万亿 ≈ 5 日均量 <b>约 95%</b>（缩 812.9 亿 / -4.3%）<br>
+        创业板 <b>2484.30</b>（+0.62%，距 MA5 +2.41%）｜科创50 <b>1397.74</b>（<b>+1.90%</b>，距 MA5 <b>+4.19%</b>、5 日 +17.84%）<br>
+        <span style="color:#8fa8c4; font-size:11.5px">CALIBER：收盘站上 MA5/MA10/MA20 三线 ⇒ 不得判 down；均线已从 MA20&gt;MA5&gt;MA10 修复为 <b>MA5&gt;MA20&gt;MA10</b>（短期翻多、中期未翻），故给"修复型 up + 局部进攻"，仍不给满仓趋势仓。科创50 距 MA5 +4.19% 偏离过大，为其单独降档理由。</span></td>
+      </tr>
+      <tr>
+        <td>情绪结构</td>
+        <td>涨停 <b>89</b>（westock 口径 89 / 财联社口径一致）｜跌停 <b>1</b>（ST科蓝，造假立案，无板块指向）｜封板率 <b class="dn">26.71%</b>｜炸板 <b>39 只</b><br>
+        连板高度 <b>6 板（证通电子·信创/IDC）</b>｜5 板 <b>2 只（拓维信息·华为昇腾、常山北明·华为鲲鹏）</b>｜4 板 2 只（天创股份、光迅科技）｜3 板 1 只（黑芝麻）｜2 板 <b>8 只</b>｜首板 <b>71 只（占 79.8%）</b><br>
+        <b style="color:#a5e8b0">lb_idx_chg = +2.66%（实测）</b>——「昨日涨停」概念当日涨 +2.66%、红盘 45/71、主力净流出 -9.68 亿<br>
+        交叉验证：昨日连板 <b>+4.77%</b>（20/23）｜昨日首板 <b class="up">+1.59%</b>（21/43）｜昨日触板 +3.23%（28/55）｜昨日高换手 +2.27%（101/145）<br>
+        <span style="color:#8fa8c4; font-size:11.5px">⚠️ 梯队缺口：4 板→3 板只剩 1 只、6 板以上只有 1 只，<b>中间层是空的</b>——头部一旦分歧，没有第二梯队接棒。</span></td>
+      </tr>
+      <tr>
+        <td>情绪三条件裁决</td>
+        <td>① 涨停 &gt;50 ⇒ <b class="up">成立</b>（89）；② 昨日涨停溢价为正 ⇒ <b class="up">成立</b>（+2.66%）；③ 封板率未破 35% ⇒ <b class="dn">不成立</b>（26.71%）<br>
+        <b>=&gt; 2/3 成立，判"分歧偏强"，不判退潮</b>（退潮要求三项齐备：跌停递增 + 高度断裂 + 溢价转负，今日跌停 18→1、溢价为正，均不满足）。<br>
+        <span style="color:#ffb74d">但封板率破位必须单列为降档理由：涨停 89 家却只封住 26.71%，说明"打板资金在盘中反复被砸"，这是<b>分歧走向退潮的前置信号</b>，不是"健康分歧"。</span></td>
+      </tr>
+      <tr>
+        <td>新核心题材</td>
+        <td><b style="color:#a5e8b0">国产算力（信创 / 华为昇腾 / 超节点）—— 第 2 日，强度"强"</b><br>
+        超节点 <b>+6.85%</b>（28/28 全红、主力 +44.84 亿、5 日 +133.9 亿）｜华为昇腾 +6.69%（103/106、主力 +47.86 亿）｜华为鲲鹏 +5.47%（160/166、主力 +52.54 亿）｜信创 <b>+4.55%</b>（281/292、主力 +60.47 亿）｜算力一体机 +5.99%（36/36）｜数据安全 +4.81%（159/170）<br>
+        催化：12/01 DeepSeek 开源 <b>DeepInfer</b> 昇腾平台生产级推理代码；11/30 华为云<b>灵衢昇腾 950</b> 智算集群全球商用上线<br>
+        <span style="color:#8fa8c4; font-size:11.5px">节点理论仓位映射：新核心题材·强 ⇒ <b>20-30%</b>；本次因封板率破位与 5 板孤峰，主动压到 <b>主攻 8-10%、总仓 ≤40%</b>。</span></td>
+      </tr>
+      <tr>
+        <td>推荐模式</td>
+        <td><b>M1 顺势（主线龙头，只用已确认 Pair 的 leader/follower）+ M3 回踩（未透支二线）</b>；<b>M2 打板 / M4 追涨 / M5 反包 全部剔除</b>。<br>
+        <span style="color:#8fa8c4; font-size:11.5px">理由：首板溢价仅 +1.59%（打板负期望）、封板率 26.71%（封不住）、中间层空缺（反包无处可反）。</span></td>
+      </tr>
+      <tr>
+        <td>仓位规则</td>
+        <td>总仓 <b>≤40%</b>（含昨日持仓）｜主攻 <b>8-10%</b>｜单票 <b>≤3.0%</b>｜单板块（信创）<b>≤6.0%</b>｜现金 <b>≥60%</b><br>
+        加仓条件（三条同时）：① 10:00 前涨停 ≥60；② 封板率回上 40%；③ 拓维/常山/证通 三只龙头无一炸板。任一不满足则按原仓位不加。</td>
+      </tr>
+      <tr>
+        <td>错配预警</td>
+        <td><b style="color:#ffb74d">最大错配：外盘费半 -2.59% 与 A 股硬件链 12/02 强势方向相反。</b>昨日元件 +3.53%、半导体 +2.26%、光迅 4 板吃的是 12/01 费半 +4.71% 的映射，今日映射反转 → <b>硬件只减不加，禁止用"昨天强"推今天强</b>。<br>
+        次级错配：科创50 5 日 +17.84% 距 MA5 +4.19%，高估值（PE 103.9）+ 美债 5.064% 分母端压制 → 科创高标不加仓。</td>
+      </tr>
+      <tr>
+        <td>口径自检</td>
+        <td>caliber_flags = 4 项（① 成交额 westock 沪深 18183 亿 / 沪深北 18349 亿，差 166 亿已并列；② 涨停 westock 89 / 财联社 89 一致；③ 封板率取 westock 26.71%（涨停 89 / 炸板 39）；④ 富时/DAX 为欧洲 12/02 收盘，非美股）<br>
+        行情基准 <b>2026-12-02 收盘</b>｜V4.2 定级基准同日｜节点 state v1 / writer=premarket</td>
+      </tr>
+    </table>
+
+    <div style="margin-top:14px; background:#0f1825; border-radius:9px; padding:12px; border-left:3px solid #7fc4ff">
+      <div style="font-size:12.5px; font-weight:700; color:#7fc4ff; margin-bottom:7px">交易三问</div>
+      <div style="font-size:12.5px; color:#dbe6f4; line-height:1.9">
+        <b>Q1 什么节点？</b>进攻档（修复型）。<b>不是退潮</b>——跌停 18→1、溢价 +2.66% 为正；<b>不是共振</b>——指数虽三线站上，但成交缩量 4.3% + 封板率 26.71%，赚钱效应集中在一条线而非全市场。<b>准确表述：单一主线驱动下的"结构性进攻档"。</b><br>
+        <b>Q2 什么模式？</b>M1 顺势 + M3 回踩。<b>只在"板块同向为正 + 主力净流入为正 + V4.2 buyable + 换手&lt;25%"四重成立时出手</b>；打板（M2）、追涨（M4）、反包（M5）全部剔除。<br>
+        <b>Q3 赔率多少？</b>M1 主线龙头：回撤 6% / 上行 13-15% = <b>1:2.3</b>；M3 未透支二线：回撤 5% / 上行 11% = <b>1:2.2</b>。<b>低于 1:2 一律放弃</b> —— 11.5% 的主攻仓位输不起低赔率试错。
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ +DIFF2 · V4.2 解释层 ============ -->
+  <div class="block-white">
+    <div class="sec-title">🧬 V4.2 解释层（Pair 定级 · run_v42 实跑）</div>
+    <p style="font-size:12.5px; color:#5a6b80; margin-bottom:10px">
+      配对口径：<b>同业务细分 + 市值差 ≤5 倍 + 当日涨幅 Top2</b>；数据基准 <b>2026-12-02 收盘</b>（腾讯前复权日 K，30 日）；引擎 <span style="font-family:monospace">研究/v42_grade_pair.py::run_v42</span>，以下 state / leader / trace 均为脚本输出原文，无手算。
+    </p>
+    <div class="scroll">
+      <table class="dt" style="min-width:620px">
+        <thead><tr><th>Pair（配对双方）</th><th>state</th><th>leader</th><th>buyable</th><th>trace 摘要（脚本原文）</th></tr></thead>
+        <tbody>
+          <tr><td><b>拓维信息 sz002261</b> × 常山北明 sz000158<br><span style="color:#5a6b80;font-size:11px">华为算力·鲲鹏昇腾｜387亿 vs 325亿（1.19x）</span></td><td><b class="up">P2预警</b></td><td>拓维信息</td><td><b class="up">✓ 可买</b></td><td>12/01 龙头强 → 回 P1确认（A 10.01% / B 10.00%）→ 12/02 补涨强于龙头（A 10.00% / B 10.01%）→ <b>P2预警</b></td></tr>
+          <tr><td><b>神州数码 sz000034</b> × 东华软件 sz002065<br><span style="color:#5a6b80;font-size:11px">信创集成｜266亿 vs 215亿（1.24x）</span></td><td><b class="up">P1确认</b></td><td>神州数码</td><td><b class="up">✓ 可买</b></td><td>11/27 D0（A 9.99% / B 9.98%）→ 11/30 P1确认（① D1 同一只 D0涨且D1涨&gt;5%）；累计 A 20.02% / B 15.36% → leader 定死 = A</td></tr>
+          <tr><td><b>飞利信 sz300287</b> × 先进数通 sz300541<br><span style="color:#5a6b80;font-size:11px">IT服务/信创｜68.0亿 vs 48.8亿（1.39x）</span></td><td><b class="up">P1确认</b></td><td>先进数通</td><td><b class="up">✓ 可买</b></td><td>11/26 D0（A 7.83% / B 1.02%）→ 11/27 P1确认（① 连涨2天）；累计 A 15.62% / B <b>18.52%</b> → leader 定死 = B</td></tr>
+          <tr><td><b>智明达 sh688636</b> × 航天环宇 sh688523<br><span style="color:#5a6b80;font-size:11px">军工电子｜47.0亿 vs 132.2亿（2.81x）</span></td><td><b class="up">P1确认</b></td><td>智明达</td><td><b class="up">✓ 可买</b></td><td>11/27 D0（A 20.00% / B 11.21%）→ 11/30 P1确认（① 连涨2天）；累计 A 39.99% / B 19.39% → leader 定死 = A</td></tr>
+          <tr><td><b>证通电子 sz002197</b> × 先进数通 sz300541<br><span style="color:#5a6b80;font-size:11px">信创/算力｜63.5亿 vs 48.8亿（1.30x）</span></td><td><b class="up">P2预警</b></td><td>证通电子</td><td><b class="up">✓ 可买</b></td><td>11/30 P1确认 → 12/02 补涨强于龙头（A 10.01% / B 20.00%）→ <b>P2预警</b></td></tr>
+          <tr><td><b>中威电子 sz300270</b> × 南凌科技 sz300921<br><span style="color:#5a6b80;font-size:11px">通信设备｜28.3亿 vs 38.4亿（1.36x）</span></td><td><b class="up">P2预警</b></td><td>中威电子</td><td><b class="up">✓ 可买</b></td><td>11/30 P1确认 → 12/01 补涨强于龙头（A -2.38% / B -0.80%）→ <b>P2预警</b>（12/02 未变）</td></tr>
+          <tr><td><b>创意信息 sz300366</b> × 飞利信 sz300287<br><span style="color:#5a6b80;font-size:11px">IT服务｜43.7亿 vs 68.0亿（1.56x）｜⚠️ 创意信息 12/01 停牌</span></td><td><b class="dn">P3预警</b></td><td>创意信息</td><td><b class="dn">✗ 否决</b></td><td>11/27 P2确认 → 12/02 龙头强于补涨的第一天（A 20.03% / B 12.59%）→ <b>P3预警</b>（P3 一票否决）</td></tr>
+          <tr><td><b>光迅科技 sz002281</b> × 华胜天成 sh600410</td><td class="neu">不定级</td><td>—</td><td class="neu">不采信</td><td><b>跨细分误配</b>（光模块 vs 算力集成/IDC），按铁律 5「隐含配对不采信」剔除，仅留痕</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="font-size:12.5px; margin-top:14px; line-height:1.9">
+      <b style="color:#1a237e">股票级聚合（跨 Pair 取最高：P3确认 &gt; P3预警 &gt; P2确认 &gt; P2预警 &gt; P1确认 &gt; P1预警；同级确认 &gt; 预警）</b><br>
+      <span style="color:#5a6b80; font-size:12px">
+      · <b>神州数码</b> = P1确认（唯一 Pair）｜ <b>东华软件</b> = P1确认｜ <b>先进数通</b> = <b>P1确认</b>（P1确认 &gt; P2预警）｜ <b>航天环宇</b> = P1确认｜ <b>智明达</b> = P1确认<br>
+      · <b>拓维信息</b> = P2预警｜ <b>常山北明</b> = P2预警｜ <b>证通电子</b> = P2预警｜ <b>中威电子</b> = P2预警｜ <b>南凌科技</b> = P2预警<br>
+      · <b>飞利信</b> = <b class="warn">双口径分歧</b>：「飞利信×先进数通」P1确认 vs「创意信息×飞利信」P3预警 → 若采信含停牌 Pair 则取 P3预警（否决）；本次按"含停牌 Pair 须重配"作废后者，但 <b>因分歧 + 与先进数通同板块超配额，仍不进推荐</b>（不进即无风险，不靠口径放宽取胜）。<br>
+      · <b>创意信息</b> = P3预警 → <b class="dn">一票否决</b>
+      </span>
+    </div>
+
+    <div class="note-box" style="margin-top:12px">
+      <b>口径自检（必须显式标注，禁静默）：</b><br>
+      ① <b>配对法</b>：同业务细分 + 市值差 ≤5 倍 + 当日涨幅 Top2（未使用 3 日涨幅降序法、未使用隐含配对）。<br>
+      ② <b>数据基准日</b>：2026-12-02 收盘（V4.2 状态随基准日推进，与昨日 12/01 基准日状态不同属正常）。<br>
+      ③ <b>创意信息 12/01 停牌</b>（volume=0），按 V4.2 数据准备规则②"有停牌重新找 pair"，该 Pair 已作废并改用「飞利信×先进数通」替代。<br>
+      ④ <b>P2预警 是 buyable</b>（= 可买态），P2确认 是加速段（持有/不加仓）、<b>不是可买态</b>；本轮无 P2确认 / 无 P3确认。<br>
+      ⑤ <b>buyable ≠ 可买</b>：脚本 buyable 只是第一道门，本报告又叠加了板块同向 / 外盘 / 换手 / 规则89 / 主力资金五道门，故 P2预警 的证通电子与 拓维信息 仍未进 🏆 名单。
+    </div>
+  </div>
+
+  <!-- ============ 5.1 节点对账修正卡 ============ -->
+  <div class="block-white">
+    <div class="sec-title">🧾 节点对账修正卡</div>
+    <div style="font-size:12.5px; margin-bottom:10px">
+      <b>今日 state v1（premarket 08:30 由本报告 init），未发生多写者 override。</b>与 12/02 盘前 state（v1）相比，有 <b>5 处口径修正</b>必须留痕——全部由 12/02 的收盘事实触发：
+    </div>
+    <div class="scroll">
+      <table class="dt" style="min-width:620px">
+        <thead><tr><th>字段</th><th>12/02 v1（昨日盘前）</th><th>12/03 v1（今日盘前）</th><th>依据</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><b>emo_stage</b></td>
+            <td class="warn">分歧（修复第3日）</td>
+            <td class="up">分歧偏强（质量降级）</td>
+            <td>12/02 实际：<b>跌停 18→1</b>（唯一跌停 ST科蓝为造假立案，无板块指向）、昨日 18 家跌停今日无一续跌（克来机电 +6.49%、天目药业 +4.28%、好当家 +3.99% 反弹）、涨停 65→<b>89</b>、lb_idx_chg +0.51%→<b>+2.66%</b>。<b>但封板率 63%→26.71% 大幅恶化</b> ⇒ 情绪好转但质量下降，给"分歧偏强"而非"进攻确认"</td>
+          </tr>
+          <tr>
+            <td><b>节点类型</b></td>
+            <td class="warn">纯情绪节点·分歧</td>
+            <td class="up">进攻档（结构性）</td>
+            <td>12/02 一日游清算在一天内完成（跌停归零、涨停回 89），且出现<b>单一主线宽度极端扩张</b>（超节点 28/28、信创 281/292、算力一体机 36/36）⇒ 具备进攻条件；但因封板率破位 + 中间层空缺，只给"结构性进攻"，不给全面进攻</td>
+          </tr>
+          <tr>
+            <td><b>idx_trend</b></td>
+            <td class="up">up（修复型）</td>
+            <td class="up">up（修复型转进攻）</td>
+            <td>沪指 3667.76 站上 MA5 3615.77 / MA10 3575.40 / MA20 3608.17；均线由 <b>MA20&gt;MA5&gt;MA10</b> 修复为 <b>MA5&gt;MA20&gt;MA10</b>（短期翻多）；距 MA5 仅 +1.44%（昨日 +2.12%，偏离收敛）。<b>CALIBER 下不得判 down</b></td>
+          </tr>
+          <tr>
+            <td><b>theme_strength</b></td>
+            <td class="warn">medium（稀土广度第一）</td>
+            <td class="up">strong（国产算力广度+高度双第一）</td>
+            <td>载体再换：稀土永磁 12/02 <b>-0.31%（24/64）</b>一日游证伪；国产算力接棒——不仅广度极端（信创 281/292），<b>且首次补上高度</b>（6 板证通电子、5 板拓维/常山），E2 高度条件由"零连板"变为"6 板" ⇒ medium 升 strong</td>
+          </tr>
+          <tr>
+            <td><b>new_core_theme</b></td>
+            <td class="neu">false（稀土升格观察）</td>
+            <td class="up">true（国产算力）</td>
+            <td>昨日写死的升格条件为"稀土若出现 ≥2 只 2 连板则升 true"——<b>未达成（稀土只剩北矿科技 1 只 2 板）</b>；但国产算力独立满足 E2（≥3 板空间龙：证通 6 板）+ E1（广度 281/292）+ E3（硬催化：DeepSeek 开源 DeepInfer / 昇腾 950 商用）⇒ 新核心题材判定给 <b>国产算力</b>，不是稀土</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="ok-box" style="margin-top:12px">
+      <b>对账结论：</b>5 处修正全部朝"<b>更强、更集中</b>"方向 —— 情绪从"分歧"升"分歧偏强"、节点从"纯情绪"升"结构性进攻"、题材从 medium 升 strong 且 new_core_theme 首次给 true。<b>唯一反向的是封板率（63%→26.71%），它是本次不给满仓、只给 11.5% 的唯一理由。</b>
+    </div>
+  </div>
+
+  <!-- ============ 6. 隔夜外盘 ============ -->
+  <div class="block-white">
+    <div class="sec-title">🌍 隔夜外盘 <span style="font-size:11px; color:#78889c; font-weight:400">（美股 2026-12-02 收盘 / 亚太 2026-12-03 开盘）</span></div>
+    <div class="scroll">
+      <table class="dt" style="min-width:560px">
+        <thead><tr><th>市场</th><th>收盘/最新</th><th>涨跌</th><th>要点</th></tr></thead>
+        <tbody>
+          <tr><td>道琼斯</td><td>51,257.32</td><td class="up">+0.63%</td><td>+321.99 点，<b>日线七连涨</b>（资金转向医疗/公用/必需消费）</td></tr>
+          <tr><td>纳斯达克</td><td>24,689.01</td><td class="dn">-0.45%</td><td>-111.04 点，AI 与大型科技回落；标普日内波幅降至五周最低</td></tr>
+          <tr><td>标普500</td><td>7,401.26</td><td class="dn">-0.04%</td><td>-2.94 点，基本平盘；距 10 月高点 7844 反弹已过半，下一阻力 7477（61.8% 回撤位）</td></tr>
+          <tr style="background:#fff8e1!important"><td><b>费城半导体 SOX</b></td><td>9,626.80</td><td class="dn"><b>-2.59%</b></td><td><b>30 只成分股 28 只飘绿</b>：英特尔 <b>-3.26%</b>、ARM -3.15%、高通 -2.38%、台积电 -2.01%、AMD -1.28%、博通 -0.44%、阿斯麦 -1.58%</td></tr>
+          <tr><td>存储链</td><td>—</td><td class="dn">全绿</td><td><b>西部数据 -4.16%、闪迪 -4.05%、希捷 -2.74%、SK海力士 -1.94%、美光 -1.65%</b> —— 昨日 A股这一链刚因"费半 +4.71%"大涨，今日映射反转</td></tr>
+          <tr><td>光通信</td><td>—</td><td class="dn">回落</td><td><b>Coherent -2%、康宁 -2%</b>；盘后 Credo Technology、迈威尔科技因财报大幅跳水 → A股光模块/CPO 今日承压</td></tr>
+          <tr><td>科技七巨头</td><td>—</td><td class="dn">普跌</td><td>英伟达 <b class="dn">-3.00%</b>（结束三连涨，黄仁勋听证前获利了结）、谷歌 -2.73%、微软 +0.23%、苹果 -0.07%、Meta -0.26%、特斯拉 +0.03%、亚马逊持平；七巨头指数 -0.95%</td></tr>
+          <tr><td>其他明星股</td><td>—</td><td class="neu">分化</td><td>礼来 <b class="up">+2.44%</b>（医疗避险）、Anthropic <b class="up">+0.92%</b>（五连涨创收盘新高）、伯克希尔 +0.79%；<b>盘后：Snowflake +10%（Q3 营收 +43%）、Salesforce -14%、C3.ai -16%</b></td></tr>
+          <tr><td>中概/金龙</td><td>—</td><td class="up">+0.73%</td><td>B站 +2.85%、百度 +0.90%、携程 +0.73% vs <b class="dn">小鹏 -5.45%、蔚来 -5.97%、理想 -2.89%、拼多多 -2.05%</b></td></tr>
+          <tr style="background:#fff8e1!important"><td><b>KOSPI（今晨）</b></td><td>5,360.88</td><td class="up"><b>+0.22%</b></td><td><b>开盘 +0.12% 报 5355.54，现 +0.22%</b> —— 韩股未被费半拖累（三星/海力士权重股低开后回稳），对 A股存储链是"弱正向"</td></tr>
+          <tr><td>日经225（今晨）</td><td>60,729.01</td><td class="up">+0.16%</td><td>高开 +0.33% 报 60832.90，现 +0.16%（小幅回落）；日韩同步"高开低走"</td></tr>
+          <tr><td>欧股（12/02 收）</td><td>—</td><td class="up">全线上涨</td><td>德国 DAX <b>+0.95%</b>、法国 CAC40 <b>+1.72%</b>、英国富时100 +1.29%、欧洲斯托克50 +1.19% —— 油价与大宗走高推动能源/矿业领涨</td></tr>
+          <tr><td>10Y美债 / 30Y</td><td><b>5.064%</b> / 5.408%</td><td class="dn">+0.40bp / -0.43bp</td><td>仍在 5% 上方；2Y 4.860%（+1.28bp）；曲线整体平稳（日内波幅仅 4bp）；11月 ADP 私营新增 <b>7.6 万</b>（高于 10 月下修的 6.7 万）</td></tr>
+          <tr><td>美元指数</td><td>104.839</td><td class="dn">+0.11%</td><td>小幅走强；美元/日元 160.84（持平），日元一度贬至 161.5</td></tr>
+          <tr style="background:#fff8e1!important"><td><b>WTI原油（1月）</b></td><td>86.99</td><td class="up"><b>+0.67%</b></td><td><b>布油 95.33（+0.57%）</b>；中东油轮遇袭推高油价，美国商业库存增加压低涨幅 —— 高位震荡，非单边</td></tr>
+          <tr><td>贵金属</td><td>COMEX 金 3,686.10</td><td class="up">+1.61% / 银 +3.39%</td><td>现货金 3,660.83（+1.50%）重回 3600 上方；<b>但 A股贵金属 12/02 -1.33%（5/11）完全不跟</b> —— 金价与 A股金矿股背离第 2 日</td></tr>
+          <tr><td>工业金属</td><td>LME 铜 12,402.50</td><td class="up">+1.23%</td><td>伦铝 +0.56%、伦锡 <b>+1,627 至 42,546</b>（+3.98%）、伦钴 +3,010；伦镍 -161、伦锌 -34</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note-box">
+      <b>信号解读：</b>隔夜是"<b>道指七连涨 + 费半 -2.59% + 金油双强</b>"的分裂组合，三个信号必须分别定价，不能混为一谈。<br>
+      ① <b>费半 -2.59% 是今天最直接、最可执行的信号</b>：30 只成分股 28 只绿、存储链 -1.65%~-4.16%、光通信 Coherent/康宁 -2%、盘后 Credo/迈威尔跳水。而 A股 12/02 恰恰是"元件 +3.53%、半导体 +2.26%、光迅 4 板"——<b>吃的是 12/01 费半 +4.71% 的旧映射。今天映射反转，硬件链必须回吐。</b>这不是"看空科技"，是"硬件的溢价到期了"。<br>
+      ② <b>道指 +0.63% 七连涨 + 礼来 +2.44% + 公用/必需消费走强 = 美股在做"AI → 防御"的风格切换</b>。但 A股 12/02 做的是反方向（钱从资源抽到算力），<b>中美风格今天不同步</b>。这意味着：不能用"美股防御"推" A股红利"——A股银行 12/02 股份制 -0.77%、保险 -1.17%，防御已失效。<br>
+      ③ <b>金 +1.61% 与 A股贵金属 -1.33% 背离第 2 日，油价 +0.67% 高位震荡</b>：商品强但 A股资源股不跟，说明<b>资金已经用脚投票——资源不是本轮载体</b>。稀土一日游（-0.31%）是同一件事的另一面。<br>
+      <b>一句话：外盘给的是"硬件回吐 + 风格切防御"的理由，A股走的是"软件算力独立"的路。今天只做软件算力，硬件一律不加。</b>
+    </div>
+  </div>
+
+  <!-- ============ 7. 市场全景 ============ -->
+  <div class="block-white">
+    <div class="sec-title">📊 市场全景 <span style="font-size:11px; color:#78889c; font-weight:400">（数据日期 2026-12-02 收盘 · westock 实测）</span></div>
+
+    <div class="scroll" style="margin-bottom:14px">
+      <table class="dt" style="min-width:580px">
+        <thead><tr><th>指数</th><th>收盘</th><th>涨跌幅</th><th>最高/最低</th><th>成交额</th><th>5日/20日</th><th>备注</th></tr></thead>
+        <tbody>
+          <tr><td>上证指数</td><td>3,667.76</td><td class="up">+0.40%</td><td>3,682.58 / 3,649.23</td><td>8,354亿</td><td class="up">+5.50% / -0.50%</td><td>站上 MA5 3615.77 / MA20 3608.17，距 MA5 仅 +1.44%</td></tr>
+          <tr><td>深证成指</td><td>11,062.43</td><td class="up">+0.55%</td><td>11,140.06 / 10,946.99</td><td>9,828亿</td><td class="up">+9.68% / -2.41%</td><td>11,000 关口连续 2 日守住</td></tr>
+          <tr><td>创业板指</td><td>2,484.30</td><td class="up">+0.62%</td><td>2,513.28 / 2,448.14</td><td>4,846亿</td><td class="up">+13.77% / -2.37%</td><td>5 日 +13.77% 领跑，距 MA5 +2.41%</td></tr>
+          <tr style="background:#fff8e1!important"><td><b>科创50</b></td><td><b>1,397.74</b></td><td class="up"><b>+1.90%</b></td><td>1,414.90 / 1,366.07</td><td>1,168亿</td><td class="up"><b>+17.84%</b> / +10.45%</td><td><b>全场最强</b>；距 MA5 +4.19%、PE 103.9（高估值 + 偏离大，单列降档）</td></tr>
+          <tr><td>沪深300</td><td>4,076.09</td><td class="dn">-0.15%</td><td>4,093.55 / 4,053.87</td><td>4,824亿</td><td class="up">+4.56% / -0.62%</td><td>权重拖累——资金从大票流向算力中小票</td></tr>
+          <tr><td>上证50</td><td>2,839.00</td><td class="dn">-0.10%</td><td>2,847.93 / 2,822.75</td><td>1,336亿</td><td class="up">+3.17% / +1.08%</td><td>银行/保险走弱拖累，防御失效</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi"><div class="k">涨跌家数（涨股比）</div><div class="v"><span class="up">3803</span> / <span class="dn">1598</span> <span style="font-size:12px;color:#5a6b80">（68%）</span></div></div>
+      <div class="kpi" style="border-left-color:#e65100"><div class="k">涨停 / 跌停 / <b>封板率</b></div><div class="v"><span class="up">89</span> / <span class="dn">1</span> <span style="font-size:12px" class="warn">26.71%</span></div></div>
+      <div class="kpi"><div class="k">两市成交（缩量）</div><div class="v">1.82<span style="font-size:12px">万亿</span> <span style="font-size:12px" class="dn">-813亿</span></div></div>
+      <div class="kpi"><div class="k">ADJ_SCORE（节点综合分）</div><div class="v">32.14 <span style="font-size:11px;color:#5a6b80">（冰点≤11 / 进攻&gt;30）</span></div></div>
+    </div>
+
+    <div style="font-size:12.5px; font-weight:700; color:#1a237e; margin:6px 0 8px">板块涨幅排行（申万二级 · TOP10 / BOTTOM6）</div>
+    <div class="scroll" style="margin-bottom:14px">
+      <table class="dt" style="min-width:600px">
+        <thead><tr><th>板块（申万二级）</th><th>涨幅</th><th>涨跌家数</th><th>主力净额</th><th>领涨股</th></tr></thead>
+        <tbody>
+          <tr><td>黑色家电</td><td class="up">+5.51%</td><td>7/9</td><td class="up">+8.95亿</td><td>四川长虹 +9.97%</td></tr>
+          <tr><td><b>IT服务Ⅱ</b></td><td class="up"><b>+5.51%</b></td><td><b>113/123</b></td><td class="up"><b>+33.18亿</b></td><td>飞利信 +20.00%</td></tr>
+          <tr><td>航天装备Ⅱ</td><td class="up">+4.11%</td><td><b>9/9</b></td><td class="up">+3.64亿</td><td>航天环宇 +8.30%</td></tr>
+          <tr><td>军工电子Ⅱ</td><td class="up">+3.82%</td><td><b>58/60</b></td><td class="up">+9.70亿</td><td>智明达 +20.00%</td></tr>
+          <tr><td>元件</td><td class="up">+3.53%</td><td>57/61</td><td class="up">+12.22亿</td><td>方邦股份 +19.99%</td></tr>
+          <tr><td>软件开发</td><td class="up">+3.12%</td><td>122/130</td><td class="up">+18.26亿</td><td>创意信息 +20.03%</td></tr>
+          <tr><td>其他电子Ⅱ</td><td class="up">+2.86%</td><td>30/33</td><td class="up">+4.18亿</td><td>深圳华强 +10.02%</td></tr>
+          <tr><td>计算机设备</td><td class="up">+2.73%</td><td>74/82</td><td class="dn">-1.32亿</td><td>中威电子 +20.00%</td></tr>
+          <tr><td>渔业</td><td class="up">+2.66%</td><td>6/6</td><td class="up">+0.97亿</td><td>好当家 +3.99%</td></tr>
+          <tr><td>通信设备</td><td class="up">+2.27%</td><td>80/86</td><td class="up">+10.35亿</td><td>光迅科技 +10.00%</td></tr>
+          <tr><td>半导体</td><td class="up">+2.26%</td><td>173/183</td><td class="up">+18.02亿</td><td>燧原科技-U +20.00%</td></tr>
+          <tr><td colspan="5" style="background:#f5f7fb; color:#5a6b80; font-size:11.5px; text-align:center">— 以下为跌幅榜 —</td></tr>
+          <tr><td>保险Ⅱ</td><td class="dn">-1.17%</td><td>0/5</td><td class="dn">-0.30亿</td><td>新华保险 -0.04%</td></tr>
+          <tr><td>房地产服务</td><td class="dn">-1.25%</td><td>5/12</td><td class="up">+1.10亿</td><td>ST明诚 +2.58%</td></tr>
+          <tr><td>贵金属</td><td class="dn">-1.33%</td><td>5/11</td><td class="dn">-2.37亿</td><td>晓程科技 +1.50%</td></tr>
+          <tr><td>电池</td><td class="dn">-1.44%</td><td>53/97</td><td class="dn"><b>-22.38亿</b></td><td>骄成超声 +10.73%</td></tr>
+          <tr><td>工程机械</td><td class="dn">-2.35%</td><td>11/28</td><td class="dn">-2.75亿</td><td>永达股份 +7.49%</td></tr>
+          <tr><td>乘用车</td><td class="dn">-2.99%</td><td><b>0/8</b></td><td class="dn"><b>-13.20亿</b></td><td>北汽蓝谷 0.00%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="font-size:12.5px; font-weight:700; color:#1a237e; margin:6px 0 8px">概念层复核（题材口径 · 覆铜板/CPO 等被申万二级切碎的方向）</div>
+    <ul class="li" style="margin-bottom:14px">
+      <li><b>超节点 +6.85%</b>（28/28 全红·主力 +44.84亿·5日 +133.9亿）｜<b>算力一体机 +5.99%</b>（36/36·+31.74亿）｜<b>华为鲲鹏 +5.47%</b>（160/166·+52.54亿）</li>
+      <li><b>华为昇腾 +6.69%</b>（103/106·+47.86亿）｜华为欧拉 +5.75%（45/46·+28.75亿）｜华为盘古 +6.70%（10/10）</li>
+      <li><b>信创 +4.55%</b>（<b>281/292</b>·主力 <b>+60.47亿</b>·5日 +162.3亿）｜数据安全 +4.81%（159/170·+46.97亿）｜网络安全 +4.67%（187/198·+51.03亿）</li>
+      <li>覆铜板 <b>+4.44%</b>（5/6）但主力 <b class="dn">-7.52亿</b>（价涨钱走）｜CPO +3.72%（188/201·+57.58亿）｜存储器 +3.21%（187/194·+49.39亿）</li>
+      <li>人形机器人 +1.80%（357/464·主力 <b class="dn">-19.35亿</b>）｜<b>稀土永磁 <b class="dn">-0.31%</b></b>（<b>24/64</b>·主力 <b class="dn">-2.90亿</b> —— 申万小金属口径 +0.15%，概念口径已转负，按"概念细分优先"判证伪）</li>
+    </ul>
+
+    <div style="font-size:12.5px; font-weight:700; color:#1a237e; margin:6px 0 8px">资金流：板块主力净额 TOP / BOTTOM（申万二级）</div>
+    <div class="scroll" style="margin-bottom:14px">
+      <table class="dt" style="min-width:520px">
+        <thead><tr><th>净流入 TOP6</th><th>净额</th><th>净流出 BOTTOM5</th><th>净额</th></tr></thead>
+        <tbody>
+          <tr><td>IT服务Ⅱ</td><td class="up">+33.18亿</td><td>电池</td><td class="dn">-22.38亿</td></tr>
+          <tr><td>软件开发</td><td class="up">+18.26亿</td><td>乘用车</td><td class="dn">-13.20亿</td></tr>
+          <tr><td>半导体</td><td class="up">+18.02亿</td><td>股份制银行Ⅱ</td><td class="dn">-6.63亿</td></tr>
+          <tr><td>元件</td><td class="up">+12.22亿</td><td>证券Ⅱ</td><td class="dn">-5.31亿</td></tr>
+          <tr><td>通信设备</td><td class="up">+10.35亿</td><td>工业金属</td><td class="dn">-3.28亿</td></tr>
+          <tr><td>小金属</td><td class="up">+10.16亿</td><td>贵金属</td><td class="dn">-2.37亿</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="font-size:12.5px; font-weight:700; color:#1a237e; margin:6px 0 8px">近 3 日轮动轨迹（主线载体切换）</div>
+    <div class="scroll" style="margin-bottom:14px">
+      <table class="dt" style="min-width:560px">
+        <thead><tr><th>日期</th><th>当日最强方向</th><th>实际表现</th><th>次日结局</th></tr></thead>
+        <tbody>
+          <tr><td>11/30</td><td>算力/半导体（华为链启动）</td><td>科创50 大涨，半导体广度高</td><td>12/01 半导体 -2.73% 回落</td></tr>
+          <tr><td>12/01</td><td><b>稀土永磁</b>（新方向首日）</td><td>稀土永磁 +4.78%（40/64）、10 家涨停 106.41 亿</td><td class="dn">12/02 -0.31%，仅剩 1 家连板 → <b>一日游证伪</b></td></tr>
+          <tr style="background:#fff8e1!important"><td><b>12/02</b></td><td><b>国产算力（信创/昇腾/超节点）</b></td><td>超节点 +6.85%（28/28）、信创 +4.55%（281/292）、31 家 409.66 亿</td><td class="warn">今日待验证 —— 若 5 板三巨头不炸，则确认主线第 3 日</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note-box">
+      <b>全景三条读数：</b>① <b>指数级别是"权重歇、成长强"</b>——沪深300 -0.15% / 上证50 -0.10%，但科创50 +1.90%，说明增量资金只在成长细分里，不在大盘；② <b>板块级别是"一条线通吃"</b>——涨幅前五里 4 个（IT服务/航天装备/军工电子/软件开发）都是算力+军工软件向，跌幅前六里 4 个（保险/房地产服务/贵金属/电池）都是防御或旧资源；③ <b>资金级别是"从资源搬家"</b>——IT服务 +33.18 亿、软件开发 +18.26 亿 vs 电池 -22.38 亿、乘用车 -13.20 亿、小金属仅 +10.16 亿（昨日主力 +21.58 亿，今日腰斩）。
+    </div>
+  </div>
+
+  <!-- ============ 8. 板块共识度与方向表 ============ -->
+  <div class="dark-card">
+    <div class="dc-title">⭐ 板块共识度与方向表　<span style="font-size:11px; color:#8fa8c4; font-weight:400">stage-aware · 未做 V4.2 定级不给"多"</span></div>
+    <div class="scroll">
+      <table style="min-width:900px">
+        <thead><tr><th>板块</th><th>评分</th><th>共识度</th><th>适配节点</th><th>适配模式</th><th>赔率</th><th>操作判断</th><th>建议仓位</th><th>核心策略</th><th>核心个股建议</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><b>国产算力·华为链</b><br><span style="color:#8fa8c4;font-size:11px">昇腾/鲲鹏/超节点</span></td>
+            <td><b style="color:#a5e8b0">78</b></td><td>极高（超节点 28/28·主力 +44.8亿）</td><td>进攻·分歧偏强</td><td>M1 顺势</td><td>1:2.4</td><td><b style="color:#a5e8b0">做多·主攻</b></td><td><b>8-10%</b><br>单笔≤3%</td><td>只做 V4.2 已确认 Pair 内标的；5 板三巨头只作情绪指标不买；10:00 前若龙头炸板立即减半</td><td>拓维信息(观察) / 常山北明(一字不排) / 神州数码</td>
+          </tr>
+          <tr>
+            <td><b>信创 / 国产软件</b><br><span style="color:#8fa8c4;font-size:11px">信创/数据安全/网安</span></td>
+            <td><b style="color:#a5e8b0">76</b></td><td>极高（信创 281/292·主力 +60.5亿）</td><td>进攻·分歧偏强</td><td>M1+M3</td><td>1:2.2</td><td><b style="color:#a5e8b0">做多</b></td><td><b>6-8%</b><br>单板块≤6%</td><td>优先"20 日未透支"腿（东华软件 20日 +6.68%），避开已加速腿；不吃外盘，可独立于费半</td><td>神州数码 / 东华软件</td>
+          </tr>
+          <tr>
+            <td>军工电子 / 商业航天</td>
+            <td>66</td><td>高（军工电子 58/60·航天装备 9/9）</td><td>进攻·分歧</td><td>M3 回踩</td><td>1:1.8</td><td><b style="color:#a5e8b0">做多·轻仓</b></td><td>3-4%<br>单笔≤2%</td><td>选低换手 + 20 日未透支腿（航天环宇 20日 -13.59% / 换手 2.48%）；leader 智明达 5日 +77.4% 不追</td><td>航天环宇</td>
+          </tr>
+          <tr>
+            <td>IT服务 / AI应用</td>
+            <td>64</td><td>高（IT服务 113/123·主力 +33.2亿）</td><td>进攻·分歧</td><td>M3 回踩</td><td>1:1.7</td><td><b style="color:#a5e8b0">做多·回踩</b></td><td>3-4%<br>单笔≤2%</td><td>只做 leader（先进数通）；飞利信双口径分歧不进；创意信息 P3预警否决</td><td>先进数通</td>
+          </tr>
+          <tr>
+            <td>通信设备 / 交换机</td>
+            <td>60</td><td>中高（80/86·交换机 33/34）</td><td>进攻·分歧</td><td>M3 回踩</td><td>1:1.6</td><td>观察·轻仓</td><td>1.5-2%</td><td>与 CPO/光模块分离——做"交换机/网络设备"不做"光模块"；中威电子中期主力负，只做短</td><td>中威电子</td>
+          </tr>
+          <tr>
+            <td>覆铜板 / CCL</td>
+            <td>56</td><td>中（5/6 但主力 <span class="dn">-7.52亿</span>）</td><td>分歧</td><td>M3 回踩</td><td>1:1.4</td><td class="warn">持有不加</td><td>0-2%<br>仅持仓</td><td>价涨钱走＝高位派发信号，南亚新材 +12.34% 但概念主力 -7.52 亿，不加仓</td><td>南亚新材(仅持有)</td>
+          </tr>
+          <tr>
+            <td>光模块 / CPO</td>
+            <td>48</td><td>中高（188/201·主力 +57.6亿）</td><td>—</td><td><b>仅减仓</b></td><td>1:1.2</td><td class="dn">减仓·不加</td><td>0-1%</td><td><b>外盘直接压制</b>：Coherent -2%、康宁 -2%、盘后 Credo/迈威尔跳水；A股光迅 4 板今日有补跌风险</td><td>光迅科技(减仓)</td>
+          </tr>
+          <tr>
+            <td>半导体 / 存储</td>
+            <td>45</td><td>中（173/183·但费半 -2.59%）</td><td>—</td><td><b>禁用</b></td><td>1:0.9</td><td class="dn">回避·不追</td><td><b>0%</b></td><td>费半 28/30 绿、存储链 -1.65~-4.16%；昨日涨的是旧映射，今日只减不加</td><td>—</td>
+          </tr>
+          <tr>
+            <td>稀土永磁 / 小金属</td>
+            <td>30</td><td>极低（稀土永磁 <b class="dn">-0.31%</b>·24/64）</td><td>—</td><td>禁用</td><td>1:0.5</td><td class="dn">回避·已证伪</td><td><b>0%</b></td><td>一日游确认：12/01 10 家涨停 → 12/02 只剩 1 家 2 板，龙头断板；持仓逢反抽减，不等二波</td><td>—</td>
+          </tr>
+          <tr>
+            <td>高位连板 / 人气股</td>
+            <td>32</td><td>极低（<b>封板率 26.71%</b>·中间层空缺）</td><td>—</td><td>禁用</td><td>1:0.6</td><td class="dn">回避·不碰</td><td><b>0%</b></td><td>6 板 1 家 / 5 板 2 家 / 4 板 2 家 / 3 板 1 家，梯队断层；打板负期望（首板溢价 +1.59%）</td><td>证通电子(仅观察)</td>
+          </tr>
+          <tr>
+            <td>银行 / 红利防御</td>
+            <td>34</td><td>低（股份制银行 <b class="dn">0/9</b>·保险 0/5）</td><td>—</td><td>禁用</td><td>1:0.6</td><td class="dn">回避</td><td><b>0%</b></td><td>进攻档里防御失效；股份制银行 -0.77%、保险 -1.17%、主力 -6.63 亿 / -0.30 亿</td><td>—</td>
+          </tr>
+          <tr>
+            <td>贵金属 / 黄金</td>
+            <td>33</td><td>低（5/11·主力 <span class="dn">-2.37亿</span>）</td><td>—</td><td>禁用</td><td>1:0.6</td><td class="dn">回避</td><td><b>0%</b></td><td>COMEX 金 +1.61% 但 A股 -1.33%，背离第 2 日；金价强不等于金矿股强</td><td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:12px; font-size:12px; color:#b6c8dd; line-height:1.8">
+      <b style="color:#ffb74d">门控说明（stage-aware）：</b>① 只有 <b>V4.2 已定级为 P1确认/P2预警</b> 的方向才给"做多"；半导体/稀土/连板/银行/贵金属 均无 buyable Pair 支撑，一律 0 仓；② 光模块/覆铜板有标的但外盘或资金反向，最高只给"减仓/持有不加"；③ 单方向仓位上限与该方向内标的数、Pair 数量挂钩，信创方向 2 只标的合计 ≤6%。
+      <br><b style="color:#ffb74d">待验证信号：</b>① 10:00 涨停是否 ≥60（低于则进攻档降为分歧档）；② 封板率是否回上 40%（不回则封板率破位延续）；③ 拓维/常山/证通 三只龙头竞价高低开（低开＝主线分歧，全仓降半）；④ 黄仁勋听证（12/03 美东）结果对 A股次日硬件链的方向；⑤ 稀土是否出现反包（若北方稀土收复 35.83 则"证伪"需重评）。
+    </div>
+  </div>
+
+  <!-- ============ 9. 风险点 + 催化日历 + 纪律 ============ -->
+  <div class="block-white">
+    <div class="sec-title">⚠️ 风险点</div>
+    <div style="font-size:12.5px; line-height:1.95">
+      <div style="margin-bottom:6px"><span class="badge b-red">最高</span> <b>5-6 板三巨头（证通 6 板 / 拓维 5 板 / 常山 5 板）任一只炸板 → 算力链当日退潮。</b>封板率仅 26.71%、中间层（4板→3板只剩 1 只）已空，头部一断即无接棒。触发后：全部软件算力持仓当日减半，不隔夜。</div>
+      <div style="margin-bottom:6px"><span class="badge b-red">最高</span> <b>证通电子已出现高位派发铁证</b>：6 板 + 主力 <b>-4.90 亿</b> / 超大单 <b>-3.71 亿</b> / 小单 <b>+3.98 亿</b> + 换手 <b>52.04%</b>。若明日低开或跌停，是"主线龙头被出货"的第一信号，比任何宏观指标都重要。</div>
+      <div style="margin-bottom:6px"><span class="badge b-org">高</span> <b>费半 -2.59%、存储链普跌、光通信盘后跳水</b> → 今日 A股半导体/存储/光模块/CPO 硬件回吐。昨日 4 板光迅科技（115.87，5 日 +48.3%）补跌风险最高。硬件持仓今日反弹即减，不新开。</div>
+      <div style="margin-bottom:6px"><span class="badge b-org">高</span> <b>12/03 黄仁勋赴参议院银行委员会听证</b>（AI 芯片出口 / 国家安全）。事件结果双向：若偏鹰（收紧对华出口）→ A股国产替代逻辑反而强化；若偏鸽（放松）→ 国产替代逻辑短期弱化。持仓不过夜加仓。</div>
+      <div style="margin-bottom:6px"><span class="badge b-org">中</span> <b>成交连续缩量</b>：18183 亿（-812.9 亿）。若今日缩至 1.70 万亿以下，进攻档降为分歧档，主攻仓位由 11.5% 压到 6% 以内。</div>
+      <div style="margin-bottom:6px"><span class="badge b-org">中</span> <b>稀土一日游后的兑现压力</b>：昨日追高稀土的资金今日无溢价可卖，北方稀土 -0.31%、中稀有色 -2.60% 已断板。若今日继续阴跌，会拖累"资源=安全"的持仓心态。</div>
+      <div style="margin-bottom:6px"><span class="badge b-blu">中低</span> <b>分母端持续压制</b>：10Y 美债 5.064%（5% 上方）、12 月加息 25bp 概率 88.9%、11 月 ADP 7.6 万超预期。科创50 PE 103.9 + 距 MA5 +4.19%，高估值成长对利率最敏感。</div>
+      <div><span class="badge b-blu">低</span> <b>ST科蓝造假立案跌停</b>（封单 5.407 亿股、封成比 27.927）—— 个股风险，无板块指向性，但提示退市/立案风险个股在年报窗口期（12 月-1 月）会增多，规避 ST 与低价壳。</div>
+    </div>
+
+    <div class="sec-title" style="margin-top:18px">📅 催化日历</div>
+    <div class="scroll">
+      <table class="dt" style="min-width:540px">
+        <thead><tr><th>时间</th><th>事件</th><th>影响方向</th></tr></thead>
+        <tbody>
+          <tr><td><b>12/03（今日）</b></td><td><b>黄仁勋赴美参议院银行委员会听证</b>（AI 芯片出口/国家安全）</td><td>双向：偏鹰利多国产替代（信创/昇腾），偏鸽短期利空国产链</td></tr>
+          <tr><td>12/03（今日）</td><td>美国 11 月 ISM 服务业 PMI</td><td>强于预期 → 加息预期强化 → 压制高估值成长</td></tr>
+          <tr><td>12/05</td><td>美国 11 月非农就业报告</td><td>决定 12 月加息路径，直接影响 10Y 美债与成长股分母</td></tr>
+          <tr><td><b>12/09-12/10</b></td><td><b>FOMC 议息会议</b>（加息 25bp 概率 88.9%、50bp 概率 11.1%）</td><td>加息落地 → 高估值成长承压；若意外不加 → 成长反弹</td></tr>
+          <tr><td>12/10</td><td>中国 11 月 CPI / PPI</td><td>PPI 转正 → 顺周期/资源；CPI 弱 → 消费承压</td></tr>
+          <tr><td>12/15</td><td>中国 11 月经济数据（工业增加值/社零/固投）</td><td>决定顺周期与内需方向</td></tr>
+          <tr><td>12 月中下旬</td><td><b>中央经济工作会议</b></td><td>政策定调年；科技创新/自主可控是核心表述则利多信创算力</td></tr>
+          <tr><td>持续</td><td>DeepSeek DeepInfer 昇腾开源生态扩散、华为昇腾 950 集群订单落地</td><td>国产算力链的产业验证，是主线能否延续到第 5 日的关键</td></tr>
+          <tr><td>12 月内</td><td>存储/MLCC/覆铜板涨价函落地情况</td><td>涨价兑现 → 硬件链二次启动；不兑现 → 仅剩情绪</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sec-title" style="margin-top:18px">🛡️ 止盈止损纪律</div>
+    <div style="font-size:12.5px; line-height:1.95">
+      <div style="margin-bottom:5px">① <b>单票止损</b>：主板 -6%、20cm（创业板/科创）<b>-8%</b>；触止损当日无条件出，<b>不留"观察仓"</b>（教训：11-25 华虹 09:25 已破 198 仍留到午盘 -10.17%）。</div>
+      <div style="margin-bottom:5px">② <b>止盈</b>：单日涨幅 &gt;15% 且换手 &gt;25% → 减半；连续两日缩量滞涨 → 全出。今日🏆 名单里 20cm 品种（先进数通/中威电子）适用此条。</div>
+      <div style="margin-bottom:5px">③ <b>龙头联动止损</b>：拓维信息 / 常山北明 / 证通电子 三只中<b>任一只跌停或跌 &gt;7%</b> → 软件算力全部持仓当日减半，不等个股止损位。</div>
+      <div style="margin-bottom:5px">④ <b>时间止损</b>：买入后 2 个交易日未创新高 → 减半；3 日未创新高 → 清仓（短线 3 日基准周期）。</div>
+      <div style="margin-bottom:5px">⑤ <b>仓位硬顶</b>：总仓 ≤40%（含昨日持仓）、单票 ≤3.0%、单板块（信创）≤6.0%、现金 ≥60%。<b>今日不得满仓、不得加杠杆</b>。</div>
+      <div style="margin-bottom:5px">⑥ <b>买入价纪律</b>：只在回踩位挂单（神州数码 25.00 / 东华软件 6.51 / 先进数通 10.60 / 航天环宇 31.52 / 中威电子 8.65），<b>竞价高开 &gt;3% 一律不打</b>，宁可空仓不追高。</div>
+      <div style="margin-bottom:5px">⑦ <b>硬件链专项</b>：半导体/存储/光模块/CPO 今日 <b>0 仓新开</b>；已有持仓逢反弹减，不因"跌多了"补仓（费半 -2.59% 是趋势不是噪音）。</div>
+      <div>⑧ <b>纪律冲突处理</b>：若 10:00 涨停 &lt;45 且封板率 &lt;25%，本次全部推荐作废、当日空仓——<b>纪律优先于个股逻辑</b>。</div>
+    </div>
+
+    <div class="footer">
+      数据来源：westock CLI 实测（data_quote / data_changedist / data_market_overview / data_sector ranking（industry+concept 809 条）/ data_fund_flow / tool_ranking limitup_days）· 腾讯前复权日 K（指数均线与 run_v42 输入）· 财联社 / 中国经济网 / 东方财富 / 新浪财经 / 中国金融信息网 / 新华社（涨停口径、封板率、隔夜外盘与今晨亚太）<br>
+      节点事实源：<span style="font-family:monospace">量化监控/node_state/_node_state_canonical.json</span> · <b>state v1 / writer=premarket / validate ok / caliber_flags=4项</b><br>
+      V4.2 定级：<span style="font-family:monospace">研究/v42_grade_pair.py::run_v42</span> 实跑 8 组 Pair（基准 2026-12-02 收盘），state/leader 均为脚本输出原文<br>
+      <b>内置回测：5✅3◐8❌ 命中率 40.6%</b>（12/02 盘前 → 12/02 收盘；🏆 3✅1◐0❌ + 方向表 2✅2◐8❌）<br><br>
+      <b>本报告仅供参考，不构成投资建议。</b><br>
+      生成时间：2026-12-03 08:30 · 阿Q · 量化复盘
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
