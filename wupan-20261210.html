@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>午盘速览 2026-12-10（周四）</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --card-bg: #ffffff;
+    --text: #1a1a2e;
+    --text-secondary: #5a5a6e;
+    --border: #e0e4e8;
+    --red: #d93026;
+    --green: #1e8e3e;
+    --accent: #2563eb;
+    --warning: #f59e0b;
+    --danger: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 20px;
+  }
+  .container { max-width: 960px; margin: 0 auto; }
+  h1 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+  .subtitle {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+  }
+  .summary-card {
+    background: linear-gradient(135deg, #1a1a2e 0%, #2d2d44 100%);
+    color: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .summary-card h2 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: #fbbf24;
+  }
+  .summary-card p {
+    font-size: 14px;
+    line-height: 1.7;
+    opacity: 0.95;
+  }
+  .summary-card .tag {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    margin-right: 6px;
+    margin-top: 4px;
+  }
+  .section {
+    background: var(--card-bg);
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .section h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+  }
+  .source {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-top: 8px;
+    text-align: right;
+  }
+  .index-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .index-card {
+    background: #fafbfc;
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .index-card .name {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+  }
+  .index-card .value {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .index-card .change {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .pos { color: var(--red); }
+  .neg { color: var(--green); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    background: #f8f9fa;
+    font-weight: 600;
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+  td { color: var(--text); }
+  tr:hover { background: #f8f9fa; }
+  .tfoot { font-weight: 600; background: #f0f4f8; }
+  .chart-box {
+    width: 100%;
+    height: 280px;
+    margin: 12px 0;
+  }
+  .quad-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .quad-card {
+    background: #fafbfc;
+    border-radius: 8px;
+    padding: 12px;
+    border-left: 4px solid var(--border);
+  }
+  .quad-card.q1 { border-left-color: #22c55e; }
+  .quad-card.q2 { border-left-color: #3b82f6; }
+  .quad-card.q3 { border-left-color: #f59e0b; }
+  .quad-card.q4 { border-left-color: #ef4444; }
+  .quad-card .q-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .quad-card .q-body {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+  .alert-box {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 10px;
+  }
+  .alert-box.safe {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+    color: #166534;
+  }
+  .alert-box.danger {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #991b1b;
+  }
+  .disclaimer {
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    text-align: justify;
+    padding: 14px;
+    background: #fafbfc;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .small { font-size: 11px; color: var(--text-secondary); }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>午盘速览 2026-12-10（周四）</h1>
+<p class="subtitle">数据基准：2026-12-10 11:30 午间收盘（冻结） · 生成时间 11:45 · 数据来源：westock(11:30快照) + 新浪财经(逐值互证) + 东财涨停池 + 财联社午评(逐值互证) + 腾讯新闻午盘 + 新华财经 · 板块体系：申万二级(118) + 腾讯概念(811) 双体系独立 · 同花顺881整页弃用(领涨股对表校验失败)</p>
+
+<!-- 半日小结卡 -->
+<div class="summary-card">
+  <h2>半日小结</h2>
+  <p>沪指高开高走 +1.05%（3673.08），科创50 +4.15%、创业板 +3.28%，半日成交 10909.08亿（较昨放量 +1857.11亿 / +20.5%），5115涨/388跌（广度91%）—— <b>"放量普涨、双主线共振"</b>。结构上：存储半导体链全线爆发（申万半导体 +4.91% / 182涨183·净流入 <b>+100.45亿全行业第一</b>；存储器概念净 <b>+113.71亿全场第一</b>），大消费（旅游及景区 +5.57% 25/25全红 / 酒店餐饮 +4.86%）接力。规则93 三项全中（涨占比91%≥65%∧涨停57≥35∧放量20.5%≥10%∧旅游宽度100%≥90%）→ 午盘升档至进攻档（规则93/96）。铁律A 未触发（四指数全红）。</p>
+  <p style="margin-top:8px">
+    <span class="tag">放量+20.5%</span>
+    <span class="tag">广度91%</span>
+    <span class="tag">存储器净+113.7亿全场第一</span>
+    <span class="tag">旅游25/25全红</span>
+    <span class="tag">规则93三项全中升档</span>
+  </p>
+</div>
+
+<!-- 〇、策略衔接对照 -->
+<div class="section">
+  <h3>〇、策略衔接对照（盘前 → 盘中 → 午盘）</h3>
+  <table>
+    <thead><tr>
+      <th style="width:20%">前档判定</th>
+      <th style="width:16%">时点读数</th>
+      <th style="width:26%">11:30 实际走势</th>
+      <th style="width:12%">兑现情况</th>
+      <th style="width:26%">午后关注点</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td>盘前08:30：总仓5%·核心四只封死条件档（峨眉/西藏/华天/迪贝·高开&gt;3%放弃）</td>
+        <td>情绪分歧衰减第3日·涨停55腰斩</td>
+        <td>峨眉山A +5.70%高开→11:30封死2连板；西藏旅游高开+2.47%→09:52封死；华天酒店 -3.73%低开→+5.60%；迪贝电气 -3.84%低开→未回封</td>
+        <td class="pos">峨眉/西藏兑现·华天/迪贝未兑现</td>
+        <td>峨眉/西藏 2连板午后封单变化；华天酒店能否修复承接（主力-0.20亿资金门拦）</td>
+      </tr>
+      <tr>
+        <td>竞价09:25：情绪跳档【好·高温】hi2=280(昨88)·自动化设备10分(盘前=空)方向错配仅记录</td>
+        <td>竞价额123.90亿·四指数全高开</td>
+        <td>自动化设备申万 +2.34%（76/83·快克智能涨停·高凯技术+13.39%）；半导体竞价9分兑现→11:30 +4.91%全场第2</td>
+        <td class="pos">半导体兑现·自动化兑现</td>
+        <td>快克智能（封单1.00亿≥3000万禁推）午后开板与否；半导体设备次新（托伦斯/臻宝/恒运昌20cm）开板卖压</td>
+      </tr>
+      <tr>
+        <td>盘中10:00：总仓压0-2%·主线=科技→大消费大切换·实推0只（三腿全拦）</td>
+        <td>沪+0.07%开=日高回落</td>
+        <td>11:30 沪 +1.05% V反、广度91%、放量+20.5%；消费（旅游+5.57%/酒店+4.86%）兑现且扩散至存储链</td>
+        <td class="pos">超预期兑现</td>
+        <td><b>规则93三项全中 → 升档进攻20-30%桶（执行12-15%）</b>；存储链回踩低吸；消费封死票不追</td>
+      </tr>
+      <tr>
+        <td>盘前信创/量子节点主线（中置信）</td>
+        <td>后量子密码5/5·电科网安5板</td>
+        <td>信创概念 +2.41%（265/292·净+20.16亿）、量子通信 +2.25%、盛邦安全20cm/东信和平/声迅股份涨停——但承接弱于预期</td>
+        <td class="neg">部分兑现·强度降档</td>
+        <td>信创链午后能否放量二波；飞天诚信+19.97%（P2确认·持有态）观察</td>
+      </tr>
+      <tr>
+        <td>存储映射低吸档（盘前主攻②·只低吸不追价）</td>
+        <td>恒运昌+9.10%/珂玛科技+9.01%竞价</td>
+        <td>存储器 +4.70%（190/194·净+113.71亿全场第一）；香农芯创+12.31%/江波龙+6.75%；长鑫存储概念 +5.80% 18/18</td>
+        <td class="pos">超预期兑现（全场最强）</td>
+        <td>午后回踩低吸（江波龙205-210区间）；美国CPI（今晚21:30）落地前不给满仓</td>
+      </tr>
+      <tr>
+        <td>铁律A（四指数集体低开才触发）</td>
+        <td>—</td>
+        <td>四指数全高开全红（沪+1.05/深+2.34/创+3.28/科创50+4.15）</td>
+        <td class="pos">未触发</td>
+        <td>午后若跳水跌破3628（今低）→ 降仓重估</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- 零点五、节点卡位四象限 -->
+<div class="section">
+  <h3>零点五、节点卡位四象限（11:35 午盘视角）</h3>
+  <p class="prose"><b>情绪位置</b>：ADJ_SCORE 24.83（T-1·授力档）→ T日实测跳档：涨停57只 ∧ 广度91% ∧ 放量+20.5% = <b>情绪高温</b>（规则90：T日实测情绪优先于T-1画像）。<b>题材三件套</b>：存储链——成建制梯队（半导体7只涨停·设备次新3只20cm）✓ + 硬催化（长鑫存储概念18/18·HBM+4.88%·北方华创封单23.51亿）✓ + 龙头可确认（香农芯创+12.31%·净+5.29亿rank10）✓ → <b>新核心题材·强</b>。大消费链（旅游25/25+酒店+白酒19/19）为第二题材。<b>卡位</b>：防守档(0-3%) → <b>进攻档(20-30%，单笔≤3%)</b>，本档执行 12-15%（升档下沿·美国CPI今晚21:30落地前不满配）。</p>
+  <p class="prose" style="font-size:12px;color:#888">诚实提示（进攻档必附）：2026-10-12 历史回测显示进攻档 T+3/T+5 显著跑输防守档（沪深300 T+5 进攻 -1.40%/胜率22% vs 防守持平/53%）——节点闸口仅作 T+1 环境标注，不等同"买某只"指令；真买卖一律走 V4.2 + 严禁追高纪律。</p>
+</div>
+
+<!-- 一、主要指数 -->
+<div class="section">
+  <h3>一、主要指数（11:30 午间收盘）</h3>
+  <div class="indices">
+    <div class="idx-card pos">
+      <div class="idx-name">上证指数 <span class="idx-code">sh000001</span></div>
+      <div class="idx-price">3673.08</div>
+      <div class="idx-chg">+1.05%</div>
+      <div class="idx-ohlc">开 3646.83 ｜ 高 3679.27 ｜ 低 3628.20</div>
+    </div>
+    <div class="idx-card pos">
+      <div class="idx-name">深证成指 <span class="idx-code">sz399001</span></div>
+      <div class="idx-price">10917.48</div>
+      <div class="idx-chg">+2.34%</div>
+      <div class="idx-ohlc">开 10726.52 ｜ 高 10942.02 ｜ 低 10688.91</div>
+    </div>
+    <div class="idx-card pos">
+      <div class="idx-name">创业板指 <span class="idx-code">sz399006</span></div>
+      <div class="idx-price">2379.98</div>
+      <div class="idx-chg">+3.28%</div>
+      <div class="idx-ohlc">开 2326.17 ｜ 高 2397.42 ｜ 低 2314.97</div>
+    </div>
+    <div class="idx-card pos">
+      <div class="idx-name">科创50 <span class="idx-code">sh000688</span></div>
+      <div class="idx-price">1438.33</div>
+      <div class="idx-chg">+4.15%</div>
+      <div class="idx-ohlc">开 1396.31 ｜ 高 1475.04 ｜ 低 1378.23</div>
+    </div>
+    <div class="idx-card pos">
+      <div class="idx-name">北证50 <span class="idx-code">bj899050</span></div>
+      <div class="idx-price">836.20</div>
+      <div class="idx-chg">+2.50%</div>
+      <div class="idx-ohlc">开 821.20 ｜ 高 840.48 ｜ 低 814.55</div>
+    </div>
+    <div class="idx-card pos">
+      <div class="idx-name">沪深300 <span class="idx-code">sh000300</span></div>
+      <div class="idx-price">4047.35</div>
+      <div class="idx-chg">+1.29%</div>
+      <div class="idx-ohlc">开 4009.06 ｜ 高 4053.65 ｜ 低 3993.71</div>
+    </div>
+  </div>
+  <p class="prose">实算校验（收盘/前收-1）：沪 3673.08/3635.07=+1.046%✓ ｜ 深 10917.48/10667.45=+2.344%✓ ｜ 创 2379.98/2304.29=+3.285%✓ ｜ 科创50 1438.33/1381.00=+4.151%✓ ｜ 北证50 836.20/815.79=+2.502%✓ ｜ 沪深300 4047.35/3995.85=+1.289%✓。中证1000 6263.18 +2.41%。westock 与新浪财经<b>七指数逐值一致</b>（双源互证✓），财联社午评"沪指涨1.05%/深成指2.34%/创业板3.28%"逐值一致（第三源✓）。沪开3646.83=全日相对低位，低开高走V反（vs 10:00 +0.07%·开=日高回落 → <b>承接确认</b>）；MA5 3631.60/MA10 3623.68 已双双收复。</p>
+  <div class="chart-box" id="indexChart"></div>
+</div>
+
+<!-- 二、成交与市场广度 -->
+<div class="section">
+  <h3>二、成交与市场广度（11:30）</h3>
+  <table>
+    <thead><tr><th style="width:26%">指标</th><th style="width:22%">今日 11:30</th><th style="width:22%">昨日同期/昨收</th><th style="width:30%">口径与交叉</th></tr></thead>
+    <tbody>
+      <tr><td>半日成交额</td><td><b>10909.08亿</b></td><td>9052.08亿</td><td>环比 <b>+1857.11亿 / +20.5%</b>（westock changedist 与财联社午评"1.09万亿·放量1857亿"逐值一致✓；腾讯午盘"10909.08亿·放量1857.11亿"一致✓）</td></tr>
+      <tr><td>折算全天成交</td><td><b>≈17133亿（1.71万亿）</b></td><td>昨日全天14218.22亿</td><td>按"当天半日×(昨日全天÷昨日半日)"折算（禁×2口径）→ 较昨日放量 +20.5%</td></tr>
+      <tr><td>涨/跌/平/停牌</td><td><b>5115 / 388 / 80 / 3</b>（91%）</td><td>—</td><td>westock changedist ✓ 财联社"超5100只上涨"✓ 腾讯"5115涨/388跌"✓ 三源一致</td></tr>
+      <tr><td>涨停 / 跌停</td><td><b>57（westock 58）/ 6</b></td><td>涨停55（腰斩）/ 跌停7</td><td>东财涨停池57只；westock changedist 58（差1只属ST口径，注明）；财联社未给总数</td></tr>
+      <tr><td>连板梯队</td><td colspan="3">4板1（西安饮食·财联社口径7天5板）｜3板4（诚邦股份/百傲化学等）｜2板8（峨眉山A/西藏旅游等）｜首板44；封板率：炸板池接口本日返回异常（同涨停池），<b>封板率如实空缺</b></td></tr>
+      <tr><td>涨停溢价（lb_idx_chg）</td><td>昨日涨停 <b>+2.98%</b>(34/55)</td><td>昨首板 +4.15%(21/28)</td><td>昨连板 +2.88%(9/15)·昨高换手 +2.21%(64/107·净+17.99亿)；溢价与派发并存：昨日涨停主力净 <b>-13.21亿</b> 连续第4日为负（赚指数·存量派发）</td></tr>
+      <tr><td>&gt;7% 分布</td><td>涨113 / 跌5</td><td>—</td><td>westock changedist ✓</td></tr>
+      <tr><td>主力资金（板块级）</td><td>存储器概念 <b>+113.71亿</b> 全场第一</td><td>—</td><td>机器人概念+80.71亿·先进封装+82.37亿·中芯国际+66.04亿·CPO <b>+56.31亿（昨日净流出后回流）</b>；流出端：航运港口-47.86亿·电力-40.01亿·银行概念-6.53亿</td></tr>
+      <tr><td>ADJ_SCORE</td><td>24.83（T-1）</td><td>—</td><td>westock summary；T日实测（涨停57/广度91%/放量20.5%）跳档高温 → 按规则90以T日实测为准</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- 三、板块表现 -->
+<div class="section">
+  <h3>三、板块表现（领涨/领跌）</h3>
+  <h4 style="font-size:13px; margin:14px 0 6px">📈 领涨板块（行业/概念）</h4>
+  <table>
+    <thead><tr><th style="width:8%">方向</th><th style="width:22%">板块（体系·代码）</th><th style="width:12%">涨幅</th><th style="width:14%">广度</th><th style="width:14%">主力净流入</th><th style="width:30%">领涨股/备注</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="5">领涨</td><td>旅游及景区（申万二级 pt01801993）</td><td class="pos"><b>+5.57%</b></td><td>25/25 全红</td><td>+44.05亿</td><td>西域旅游 +16.44%（桂林旅游 +10.05%涨停·主题公园概念+3.87%）</td></tr>
+      <tr><td>半导体（申万二级 pt01801081）</td><td class="pos"><b>+4.91%</b></td><td>182/183</td><td class="pos"><b>+100.45亿（全行业第一）</b></td><td>托伦斯/臻宝科技/恒运昌 20cm涨停·北方华创封单23.51亿</td></tr>
+      <tr><td>酒店餐饮（申万二级 pt01801219）</td><td class="pos">+4.86%</td><td>8/9</td><td>+7.31亿</td><td>西安饮食 4连板+10.07%（封单2.37亿）</td></tr>
+      <tr><td>电子化学品Ⅱ（申万二级 pt01801086）</td><td class="pos">+4.68%</td><td>36/36 全红</td><td>+45.16亿</td><td>天承科技 +7.51%（5D -23.97亿拐点结构·规则65）</td></tr>
+      <tr><td>玻璃玻纤（申万二级 pt01801712）</td><td class="pos">+3.98%</td><td>16/16 全红</td><td>+40.52亿</td><td>电子布概念 +4.65% 7/7·中信证券点名"电子级玻纤持续涨价"</td></tr>
+      <tr><td rowspan="3">次线</td><td>存储器概念（腾讯自选股三级·聚源概念）</td><td class="pos">+4.70%</td><td>190/194</td><td class="pos"><b>+113.71亿（全场第一）</b></td><td>长鑫存储 +5.80% 18/18·HBM +4.88%(52/53·+49.53亿)·大硅片+5.02% 12/12</td></tr>
+      <tr><td>其他电子Ⅱ（申万二级 pt01801082）</td><td class="pos">+4.46%</td><td>30/33</td><td>+68.54亿</td><td>香农芯创 +12.31%（存储分销·净+5.29亿 rank10）</td></tr>
+      <tr><td>元件（申万二级 pt01801083）</td><td class="pos">+3.78%</td><td>61/61 全红</td><td>+17.95亿</td><td>中京电子涨停（封单6.04亿）·兴森科技+4.96%</td></tr>
+    </tbody>
+  </table>
+
+  <h4 style="font-size:13px; margin:14px 0 6px">📉 领跌板块（行业/概念）</h4>
+  <table>
+    <thead><tr><th style="width:24%">板块（体系·代码）</th><th style="width:12%">涨跌幅</th><th style="width:16%">主力净流出</th><th style="width:48%">备注</th></tr></thead>
+    <tbody>
+      <tr><td>炼化及贸易（申万二级 pt01801963）</td><td class="neg">-1.94%</td><td>-25.42亿</td><td>中国石油/中国石化跌逾4%（新华财经口径·石油板块跌幅靠前）</td></tr>
+      <tr><td>航运港口（申万二级 pt01801992）</td><td class="neg">-0.95%</td><td>-47.86亿</td><td>BDI概念 -0.54%（3/7）</td></tr>
+      <tr><td>股份制银行Ⅱ（申万二级 pt01801783）</td><td class="neg">-0.46%</td><td>-31.82亿</td><td><b>0/9 全跌</b>·城商行 -0.38%(2/17)·农商行 -0.71%·银行概念-6.53亿</td></tr>
+      <tr><td>煤炭开采（申万二级 pt01801951）</td><td class="neg">-0.50%</td><td>-23.73亿</td><td>电力 -0.20%（-40.01亿）</td></tr>
+    </tbody>
+  </table>
+  <p class="prose" style="font-size:12px">板块覆盖门禁：①双体系独立取数 ✓（申万二级118 + 腾讯概念811）；②差异扫描——概念层独有强细分：靶材 +6.53%(5/5)、中芯国际概念 +5.09%(96/97·+66.04亿)、大基金持股 +5.20%(34/34·+47.80亿)、大基金二期 +4.83%、电子布 +4.65%(7/7) 均已并列进榜；东财 push2 clist 本日限频（RemoteDisconnected）→ 第三套体系缺口如实标注；<b>同花顺881一览页涨跌幅列全0且半导体显示61涨/129跌（与申万182/183相反）→ 领涨股对表校验失败·整页弃用</b>（与12-07/12-08同型·前置校验拦截）；③涨停反向聚合：半导体7→申万#2✓、通用设备3→+2.62%在榜✓、通信服务3→+0.50%在榜✓、旅游及景区3→#1✓、白酒2→+1.20%✓、化学制品2→+1.64%✓、IT服务2→+1.83%✓、家居用品2→+2.38%✓、汽零2→+1.17%✓、地产开发2→+2.36%✓ → <b>无板块级漏判</b>。资金口径：板块数据 /1e4=亿元·概念仅作排序参考。</p>
+</div>
+
+<!-- 四、涨停热点与资金动向 -->
+<div class="section">
+  <h3>四、涨停热点与资金动向（11:30）</h3>
+  <table>
+    <thead><tr><th style="width:20%">名称/代码</th><th style="width:10%">涨幅</th><th style="width:12%">性质</th><th style="width:14%">封单</th><th style="width:44%">备注</th></tr></thead>
+    <tbody>
+      <tr><td>托伦斯 sz301583</td><td class="pos">+20.00%</td><td>20cm·半导体设备</td><td>2.71亿</td><td>次新·申万半导体 leader（涨停池封单榜）</td></tr>
+      <tr><td>臻宝科技 sh688797</td><td class="pos">+20.00%</td><td>20cm·半导体零部件</td><td>4.76亿</td><td>10:29先封·主力+2.12亿 rank34</td></tr>
+      <tr><td>恒运昌 sh688785</td><td class="pos">+20.00%</td><td>20cm·半导体设备</td><td>—</td><td>09:25竞价+9.10%全场最强竞价（盘前已识别）</td></tr>
+      <tr><td>北方华创 sz002371</td><td class="pos">+10.00%</td><td>涨停·设备龙头</td><td class="pos"><b>23.51亿</b></td><td>10:48封·主力+9.01亿 rank2·20D资金+17.31亿</td></tr>
+      <tr><td>雅克科技 sz002409</td><td class="pos">+10.00%</td><td>涨停·半导体材料</td><td>6.00亿</td><td>10:53封·主力+2.09亿 rank37·20D+2.65亿</td></tr>
+      <tr><td>中京电子 sz002579</td><td class="pos">+10.01%</td><td>涨停·元件PCB</td><td>6.04亿</td><td>10:31封·主力+2.32亿 rank28</td></tr>
+      <tr><td>西安饮食 sz000721</td><td class="pos">+10.07%</td><td>4连板·酒店餐饮</td><td>2.37亿</td><td>09:31封（财联社口径7天5板）·主力+0.71亿</td></tr>
+      <tr><td>峨眉山Ａ sz000888</td><td class="pos">+9.98%</td><td>2连板·旅游</td><td>2.12亿</td><td>09:32封·旅游Pair leader（先封裁决）</td></tr>
+      <tr><td>西藏旅游 sh600749</td><td class="pos">+9.97%</td><td>2连板·旅游</td><td class="neg">0.47亿（弱）</td><td>09:52封·封单&lt;3000万·可能开板</td></tr>
+      <tr><td>舍得酒业 sh600702 / 酒鬼酒 sz000799</td><td class="pos">+9.99/+10.02%</td><td>涨停·白酒</td><td>2.13/1.64亿</td><td>白酒Ⅱ 19/19全红·+88.69亿；舍得09:41先封=Pair强侧</td></tr>
+      <tr><td>南宁百货 sh600712</td><td class="pos">+9.93%</td><td>涨停·一般零售</td><td class="neg">0.29亿（弱）</td><td>09:44封·封单&lt;3000万·可能开板</td></tr>
+      <tr><td>盛邦安全 sh688651 / 东信和平 sz002017 / 声迅股份 sz003004</td><td class="pos">+19.98/+10.03/+10.00%</td><td>量子科技/信创</td><td>—</td><td>信创概念+2.41%·量子通信+2.25%（节点线·强度降档）</td></tr>
+      <tr><td>桂林旅游 sh600749系外 / 快克智能 sh603203</td><td class="pos">+10.05/+10.00%</td><td>旅游/自动化设备</td><td>1.00亿(快克)</td><td>快克=竞价Top1自动化设备代表（封单≥3000万禁推）</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th style="width:8%">排名</th><th style="width:16%">名称/代码</th><th style="width:18%">板块归类</th><th style="width:14%">主力净流入</th><th style="width:12%">超大单</th><th style="width:32%">性质标签</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>四川长虹 sh600839</td><td>黑色家电</td><td class="pos">+19.06亿</td><td>+22.13亿</td><td>INT未反包后放量回流·5D -15.46亿（存量派发后回补·观察）</td></tr>
+      <tr><td>2</td><td>北方华创 sz002371</td><td>半导体设备</td><td class="pos">+9.01亿</td><td>+9.32亿</td><td>涨停封死·禁推</td></tr>
+      <tr><td>4</td><td>荣联科技 sz002642</td><td>IT服务</td><td class="pos">+8.14亿</td><td>+9.00亿</td><td>涨停封死·换手8.78%偏高·禁推</td></tr>
+      <tr><td>9</td><td>中际旭创 sz300308</td><td>光模块</td><td class="pos">+5.85亿</td><td>+6.96亿</td><td><b>3日连流出后首度回流</b>·CPO概念净+56.31亿·WAIT观察</td></tr>
+      <tr><td>10</td><td>香农芯创 sz300475</td><td>存储分销</td><td class="pos">+5.29亿</td><td>+4.22亿</td><td>存储Pair leader·竞价高开+3.51%超门③→观察</td></tr>
+      <tr><td>12</td><td>拓荆科技 sh688072</td><td>半导体设备</td><td class="pos">+5.18亿</td><td>+6.14亿</td><td>长鑫存储概念 leader +5.80%·20D资金+12.83亿</td></tr>
+      <tr><td>18</td><td>托伦斯 sz301583</td><td>半导体设备次新</td><td class="pos">+3.03亿</td><td>+3.29亿</td><td>20cm涨停封死·禁推</td></tr>
+      <tr><td>25</td><td>澜起科技 sh688008</td><td>存储接口芯片</td><td class="pos">+2.58亿</td><td>+1.56亿</td><td>10D +9.55亿</td></tr>
+      <tr><td>33</td><td>中芯国际 sh688981</td><td>晶圆代工</td><td class="pos">+2.15亿</td><td>+1.30亿</td><td>中芯国际概念 96/97·+66.04亿</td></tr>
+      <tr><td>56</td><td>天孚通信 sz300394</td><td>光器件</td><td class="pos">+1.67亿</td><td>+0.65亿</td><td>回流（12-09净-3.46亿→今日转正）</td></tr>
+      <tr><td>62</td><td>精测电子 sz300567</td><td>半导体量检测</td><td class="pos">+1.55亿</td><td>+1.37亿</td><td>+10.53%未涨停·P1预警观察</td></tr>
+      <tr><td>67</td><td>江波龙 sz301308</td><td>存储模组</td><td class="pos">+1.49亿</td><td>+1.34亿</td><td>+6.75%未涨停·5D -4.74亿（低位回补）</td></tr>
+      <tr><td colspan="3" style="text-align:right"><b>合计（12只）</b></td><td class="pos"><b>+55.92亿</b></td><td>—</td><td>⚠️rank 3/5-8/11/13-17 未取到·单源westock·已标注</td></tr>
+    </tbody>
+  </table>
+  <p class="prose" style="font-size:12px">资金流向要点：①<b>存储器概念净+113.71亿全场第一</b>（5D -1.74亿→今日单日大幅转正=资金反转日）②机器人+80.71亿/先进封装+82.37亿跟随半导体扩散 ③<b>CPO +56.31亿：光模块连续流出后首度回流</b>（中际+5.85亿/天孚+1.67亿转正）④流出端：航运港口-47.86亿/电力-40.01亿/银行概念-6.53亿（防御被抽血）。板块主力口径=westock data_fund_flow（元/1e8=亿）·个股榜为MainInflowRank全市场排名·单源未全交叉已标注。</p>
+
+  <h4 style="font-size:13px; margin:14px 0 6px">⚠️ 主力资金净流出警示（概念/板块级·个股流出榜本档未单源取到·如实空缺）</h4>
+  <table>
+    <thead><tr><th style="width:28%">概念/板块</th><th style="width:14%">主力净流出</th><th style="width:58%">备注</th></tr></thead>
+    <tbody>
+      <tr><td>华为鲲鹏</td><td class="neg">-23.24亿</td><td>+2.00% 144/167——价涨钱走·派发并行</td></tr>
+      <tr><td>国产软件</td><td class="neg">-19.09亿</td><td>+1.97% 215/248（信创节点线·承接弱）</td></tr>
+      <tr><td>华为昇腾</td><td class="neg">-14.44亿</td><td>+2.14% 97/110（前日强线·12-08已双杀·连续派发）</td></tr>
+      <tr><td>昨日涨停（溢价指数篮子）</td><td class="neg">-13.21亿</td><td>+2.98%(34/55)——溢价回升与派发并存·连续第4日为负</td></tr>
+      <tr><td>华为鸿蒙</td><td class="neg">-16.82亿</td><td>+1.99% 225/255</td></tr>
+      <tr><td>智谱AI / AI应用</td><td class="neg">-6.78 / -8.33亿</td><td>AI应用链承压</td></tr>
+      <tr><td>银行概念 / BDI / 空心杯电机</td><td class="neg">-6.53 / -3.56 / -0.01亿</td><td>防御与航运被抽血</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- 五、简评与后市观察 -->
+<div class="section">
+  <h3>五、简评与后市观察</h3>
+  <p class="prose"><b>午后环境判定：通过（进攻执行档）。</b>判据：规则93 三项全中（①涨占比≥65%且涨停≥35→11:30实测91%/57②成交放量≥10%→+20.5%折算全天1.71万亿③涨幅前三板块宽度≥90%→旅游25/25/电子化学品36/36/半导体182/183）→ 规则96 互锁（放量日禁灰区）：总仓由盘前5%直接升档至<b>进攻20-30%桶，本档执行12-15%（下沿）</b>，单笔≤3%。regime（规则55+72）：昨日缩量分歧 → 今日<b>放量修复转进攻日</b>（四指数全高开+放量+广度91%确认）。<b>V4.2 实跑13组</b>（v42_grade_pair.run_v42唯一实现·腾讯qfq 23根·基准2026-12-10 11:30·seal_times封板裁决）：P1确认 5（存储模组 香农芯创×江波龙｜旅游及景区 西藏旅游×峨眉山A｜酒店餐饮 西安饮食×华天酒店｜一般零售 南宁百货×新华都｜电子化学品 天承科技×兴福电子）｜P1预警 4（半导体材料 雅克×南大｜白酒 酒鬼×舍得｜半导体量检测 精测×精智达｜光模块 中际×新易盛·D0新易盛+5.12%）｜WAIT 4（玻纤 国际复材×中材·差0.05%未触发｜PCB 兴森×沪电·12-10 INT｜光模块｜渔业 獐子岛×好当家·INT后WAIT）——回显：脚本state原文以实跑输出为准。</p>
+  <table>
+    <thead><tr><th style="width:14%">动作</th><th style="width:86%">要点</th></tr></thead>
+    <tbody>
+      <tr><td><b>进攻</b></td><td>存储链回踩低吸：江波龙（P1确认·follower·205-210区间·主力+1.49亿）、天承科技（P1确认·leader·电子化学品36/36·71.5-73）；旅游消费回封参与：西藏旅游/南宁百货（均封单&lt;3000万·仅打板/回封参与·不作首选）；仓位按升档下沿执行</td></tr>
+      <tr><td><b>持有</b></td><td>光模块观察仓：中际旭创+5.85亿/天孚+1.67亿回流但Pair=WAIT（12-02 INT后未重启）·回流持续性待确认；信创/量子链（飞天诚信P2确认持有态·盛邦安全20cm）持有不加仓</td></tr>
+      <tr><td><b>回避</b></td><td>①银行全链（0/9·-31.82亿·存量派发）②煤炭/电力/航运港口（防御被抽血）③涨停封死票（托伦斯/臻宝/恒运昌/北方华创/雅克/中京/西安饮食/峨眉山A/舍得/酒鬼/快克/荣联·封单≥3000万买不进）④香农芯创（竞价高开+3.51%超门③·回踩再评）⑤20cm次新开板卖压（托伦斯/臻宝/恒运昌高位20cm）</td></tr>
+    </tbody>
+  </table>
+  <h4 style="font-size:13px; margin:14px 0 6px">🏛️ 机构观点（≥2源交叉）</h4>
+  <table>
+    <thead><tr><th style="width:16%">来源</th><th style="width:84%">观点</th></tr></thead>
+    <tbody>
+      <tr><td>中信证券</td><td>11月PPI/CPI符合预期；非金属矿物制品业连续第三个月涨价——错峰生产下水泥修复 + <b>AI算力需求驱动的电子级玻纤持续涨价</b> + 石墨电极涨价支撑；预计12月PPI同比收官于较高水平（来源：新华财经午间报道✓）</td></tr>
+      <tr><td>中金公司</td><td>美联储 12:0 全票加息（至4.00-4.25%），点阵图暗示2027年或再加息两次；"鹰派的顶点"——加息指引更像"期权式"保险，对市场未必是坏事；通胀主要来自油价/关税/AI供需错配等外生冲击，2027年有望消退（来源：新华财经午间报道✓；与盘前隔夜快照一致）</td></tr>
+      <tr><td>财联社午评</td><td>"热点快速轮动，芯片产业链走强，半导体设备方向领涨……大消费板块反复活跃，旅游酒店、食品饮料方向领涨"——与本报告双主线判定一致✓</td></tr>
+    </tbody>
+  </table>
+  <p class="prose"><b>午后关注</b>：①半日成交1.09万亿是否补量至全天1.7万亿+②存储链午后是否出现高位分歧（长鑫概念18/18满格广度·规则110兑现风险观察）③西安饮食7天5板断板与否（情绪锚）④峨眉/西藏2连板封单变化。<b>风险提示</b>：今晚21:30美国11月CPI二次定价；20cm次新高位开板；昨日涨停主力净-13.21亿连续第4日为负（赚指数·存量派发）。</p>
+  <p class="prose"><b>铁律A 复核（尾盘锚）</b>：连续两日跌家占比≥65%未触发（今日跌占比7%）→ 铁律A 未触发，维持进攻档执行。<b>R-Judge 双轨命中率自审</b>：本档预判层候选——①"存储链资金反转日"（5D-1.74→单日+113.71亿）②"旅游+酒店双全红"③"玻纤电子布16/16+中信催化"④"规则93升档"⑤"光模块回流观察"；修正层承接10:00（主线切消费✓·升1档许可→本档兑现3项✓·封死簇不追✓）。<b>免责声明</b>：本报告为自动化研究产出·不构成投资建议·数据以交易所为准。</p>
+  <p class="prose" style="font-size:12px">数据源meta：指数/广度/资金=westock(11:30冻结)↔新浪财经(逐值互证)↔财联社午评(逐值互证)↔腾讯午盘(逐值互证)；涨停池=东财push2ex(57只·炸板池异常如实空缺)；板块=申万二级(118)+腾讯概念(811)双体系·同花顺881弃用(校验拦截)·东财push2限频。</p>
+</div>
+</div>
+
+<script>
+  const indexChart = echarts.init(document.getElementById('indexChart'));
+  const sectorChart = echarts.init(document.getElementById('sectorChart'));
+  indexChart.setOption({
+    title: { text: '主要指数涨跌幅（%）· 11:30', left: 'center', textStyle: { fontSize: 14 } },
+    tooltip: { trigger: 'axis' },
+    grid: { left: 50, right: 30, top: 40, bottom: 30 },
+    xAxis: { type: 'category', data: ['上证','深成','创业板','科创50','北证50','沪深300'] },
+    yAxis: { type: 'value', axisLabel: { formatter: '{value}%' } },
+    series: [{ type: 'bar', data: [1.05, 2.34, 3.28, 4.15, 2.50, 1.29],
+      itemStyle: { color: function(p){ return p.value >= 0 ? '#c0392b' : '#27ae60'; } },
+      label: { show: true, position: 'top', formatter: '{c}%' } }]
+  });
+  sectorChart.setOption({
+    title: { text: '板块涨跌幅（%）· 申万二级口径', left: 'center', textStyle: { fontSize: 14 } },
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+    grid: { left: 90, right: 40, top: 40, bottom: 30 },
+    yAxis: { type: 'category', data: ['炼化及贸易','航运港口','煤炭开采','电力','白酒','通用设备','黑色家电','通信设备','元件','玻璃玻纤','其他电子','电子化学品','酒店餐饮','半导体','旅游及景区'] },
+    xAxis: { type: 'value', axisLabel: { formatter: '{value}%' } },
+    series: [{ type: 'bar', data: [-1.94, -0.95, -0.50, -0.20, 1.20, 2.62, 2.91, 3.59, 3.78, 3.98, 4.46, 4.68, 4.86, 4.91, 5.57],
+      itemStyle: { color: function(p){ return p.value >= 0 ? '#c0392b' : '#27ae60'; } },
+      label: { show: true, position: 'right', formatter: '{c}%' } }]
+  });
+  window.addEventListener('resize', function(){ indexChart.resize(); sectorChart.resize(); });
+</script>
+</body>
+</html>
