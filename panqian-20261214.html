@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>每日盘前策略 · 2026-12-14</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #eef1f6; color: #1c2430; line-height: 1.65;
+    -webkit-font-smoothing: antialiased; padding: 12px 8px 40px;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; }
+  .block-white { background: #fff; border-radius: 12px; padding: 18px 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(13,71,161,.07); }
+  .block-panel { background: #f5f7fb; border-radius: 12px; padding: 16px; margin-bottom: 14px; border-left: 4px solid #0d47a1; }
+  .dark-card { background: #17212f; color: #e8eef7; border-radius: 12px; padding: 18px 16px; margin-bottom: 14px; box-shadow: 0 4px 14px rgba(11,20,32,.35); }
+  .dark-card .dc-title { font-size: 15px; font-weight: 700; color: #7fc4ff; letter-spacing: .5px; margin-bottom: 12px; border-bottom: 1px solid #2b3a4f; padding-bottom: 8px; }
+  .dark-card table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .dark-card th { background: #223047; color: #9fc7f0; font-weight: 600; padding: 6px 8px; text-align: left; }
+  .dark-card td { padding: 6px 8px; border-bottom: 1px solid #263449; color: #dbe6f4; vertical-align: top; }
+  .sec-title { font-size: 16px; font-weight: 700; color: #0d47a1; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+  h1 { font-size: 21px; line-height: 1.4; }
+  .hero { background: linear-gradient(135deg, #0d47a1 0%, #1a237e 55%, #283593 100%); color: #fff; border-radius: 14px; padding: 22px 18px; margin-bottom: 14px; box-shadow: 0 6px 20px rgba(13,71,161,.3); }
+  .hero .date { font-size: 12.5px; opacity: .85; letter-spacing: 1px; }
+  .hero .lyric { font-size: 12.5px; opacity: .9; margin-top: 8px; font-style: italic; border-left: 2px solid rgba(255,255,255,.45); padding-left: 8px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .tag { background: rgba(255,255,255,.17); border: 1px solid rgba(255,255,255,.32); border-radius: 20px; padding: 3px 10px; font-size: 11.5px; }
+  .tag.hot { background: rgba(230,81,0,.9); border-color: #ff8a4c; }
+  table.dt { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.dt th { background: #0d47a1; color: #fff; padding: 7px 8px; text-align: left; font-weight: 600; white-space: nowrap; }
+  table.dt td { padding: 6px 8px; border-bottom: 1px solid #e3e8f0; vertical-align: top; }
+  table.dt tr:nth-child(even) td { background: #fafbfe; }
+  .up { color: #c62828; font-weight: 600; }
+  .dn { color: #2e7d32; font-weight: 600; }
+  .warn { color: #e65100; font-weight: 600; }
+  .neu { color: #546e7a; }
+  .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+  .kpi { background: #f5f7fb; border-radius: 9px; padding: 10px 11px; border-left: 3px solid #0d47a1; }
+  .kpi .k { font-size: 11px; color: #5a6b80; }
+  .kpi .v { font-size: 16px; font-weight: 700; margin-top: 2px; }
+  ul.li { list-style: none; }
+  ul.li li { position: relative; padding-left: 15px; margin-bottom: 7px; font-size: 13px; }
+  ul.li li::before { content: "▸"; position: absolute; left: 0; color: #0d47a1; font-weight: 700; }
+  .chain { border-left: 2px dashed #90a4c4; margin-left: 6px; padding-left: 14px; }
+  .chain-item { position: relative; margin-bottom: 13px; font-size: 13px; }
+  .chain-item::before { content: ""; position: absolute; left: -20px; top: 6px; width: 9px; height: 9px; border-radius: 50%; background: #0d47a1; border: 2px solid #fff; box-shadow: 0 0 0 2px #0d47a1; }
+  .chain-item b { color: #1a237e; }
+  .flow-tag { display: inline-block; font-size: 11px; background: #e3edfb; color: #0d47a1; border-radius: 4px; padding: 1px 5px; margin-right: 4px; font-weight: 600; }
+  .note-box { background: #fff8e1; border-left: 4px solid #e65100; border-radius: 8px; padding: 11px 13px; font-size: 12.5px; margin-top: 12px; }
+  .ok-box { background: #e8f5e9; border-left: 4px solid #2e7d32; border-radius: 8px; padding: 11px 13px; font-size: 12.5px; margin-top: 12px; }
+  .flag { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; background: #0f1825; border: 1px solid #2f4257; border-radius: 6px; padding: 9px 11px; color: #a5e8b0; word-break: break-all; }
+  .footer { text-align: center; font-size: 11.5px; color: #78889c; padding: 18px 8px; line-height: 1.8; }
+  .badge { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 4px; font-weight: 600; }
+  .b-red { background: #fdecea; color: #c62828; }
+  .b-grn { background: #e8f5e9; color: #2e7d32; }
+  .b-org { background: #fff3e0; color: #e65100; }
+  .b-blu { background: #e3edfb; color: #0d47a1; }
+  .summary-p { font-size: 13.5px; margin-bottom: 10px; text-align: justify; }
+  .two-col { display: grid; grid-template-columns: 78px 1fr; gap: 4px 10px; font-size: 12.5px; }
+  .two-col .lbl { color: #5a6b80; }
+  @media (max-width: 420px) {
+    .kpi-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ 1. 标题区 ============ -->
+  <div class="hero">
+    <div class="date">2026年12月14日 · 星期一（数据日：12月11日收盘 + 隔夜外盘 + 今晨亚太）</div>
+    <h1 style="margin-top:6px">每日盘前策略<br><span style="font-size:14px; font-weight:400; opacity:.92">「扩散的第二天，数一数还有谁在接力」</span></h1>
+    <div class="lyric">歌名：《平凡之路》<br>「我曾经拥有着的一切，转眼都飘散如烟」<br>—— 5板的高度属于西安饮食，但会稽山的 -5.46% 提醒你：拥有过的也会飘散。</div>
+    <div class="tags">
+      <span class="tag">节点：新核心题材·中（扩散日）</span>
+      <span class="tag hot">情绪：分歧（修复延续第2天）</span>
+      <span class="tag">state v1 · premarket</span>
+      <span class="tag">费半 +4.24% 隔夜强修复</span>
+      <span class="tag">超级央行周 12/17 欧央行 · 12/18 日央行</span>
+    </div>
+  </div>
+
+  <!-- ============ 2. 核心摘要 ============ -->
+  <div class="block-white">
+    <div class="sec-title">📌 核心摘要</div>
+
+    <div style="font-weight:700; color:#1a237e; font-size:13.5px; margin-bottom:6px">一、昨日回顾（承接 12/11 交易日志）</div>
+    <p class="summary-p">
+      12/11 是"消费扩散日"，答案是<b class="up">指数绿、赚钱效应红</b>。沪指 <b class="dn">-0.65% 收 3629.10</b>（微破 MA5 3631.42 仅 -0.06%），深成指 <b class="dn">-1.03%</b>、创业板指 <b class="dn">-0.96%</b>、科创50 <b class="dn">-2.82%</b> 最弱；成交 <b>1.7142万亿</b>，较周四<b class="up">放量 +474.8亿（+2.85%）</b>（10日均量97.24%）——放量但指数跌，钱在小票与消费。<b class="up">涨2924 / 跌2479</b>（上涨占比52.4%），跌停仅 <b>3只</b>，涨停 <b>57只（东财）/58只（westock·多源取保守）</b>。
+    </p>
+    <p class="summary-p">
+      情绪端：<b>西安饮食晋级5板（全场最高·封单3.72亿）</b>，3板×3（峨眉山A/华新精科/东信和平）、2板×11、首板42；炸板15只 → <b>封板率79.2%</b>（健康），1进2 晋级率 <b>23.9%（11/46·自算·回升）</b>。<b class="up">lb_idx_chg = +1.94%（实测·westock「昨日涨停」概念 37/62 红）</b>，交叉验证「昨日连板」+1.20%；但「昨日涨停」主力 <b class="dn">-14.58亿（连续第4日·12-08起累计约-63.4亿）</b>——<b>溢价为正、主力在撤</b>，接力资金在枯竭。结构撕裂：消费链扩散（小家电20/20·白电10/10·乳品26/26·个护12/12·零售51/60·旅游22/25）vs 科技链崩（半导体 <b class="dn">-3.35%</b>·贵金属 <b class="dn">-3.93%（0/11）</b>·IT服务 <b class="dn">-2.94%</b>·通信设备 <b class="dn">-1.75%</b>）；高位簇兑现开启：会稽山 <b class="dn">-5.46%（主力-3.40亿）</b>、天娱数科 <b class="dn">-0.98%（-2.86亿）</b>、西藏旅游炸板。
+    </p>
+    <p class="summary-p">
+      <b>内置回测（12/11 盘前 → 12/11 收盘）</b>：🏆 <b>3✅1❌ 75%</b>（西安饮食 +9.99% 晋级5板✅ / 中百集团 +9.96% 回封2板✅ / 荣丰控股 +3.02%✅ / 天娱数科 -0.98%❌）；方向表 <b>3✅3◐1❌ 64.3%</b>（✅酒店餐饮/零售主攻 +2.27%/+1.89%、半导体回避 -3.35%、贵金属回避 -3.93%；◐广告营销 +0.33%、房地产开发 -0.87% 但荣丰个股 +3.02%、满格观察档旅游 +2.98% 仍强（记风控纪律非方向）；❌防御端白酒 4/19 弱 + 大行 -0.45%）；<b>合计 6✅3◐2❌ 命中率 68.2%</b>。R-Judge：判错=天娱数科——"单日资金反转首日（+8.22亿 rank4）"次日即 -2.86亿流出，<b>单日大进不可作为趋势证据（第2次同型错误）</b>；漏判=防御端白酒延续性。纠错闭环：今日资金门对所有"反转首日票"强制 5D/20D 双正复核，天娱型（当日大进次日大出）直接淘汰。
+    </p>
+
+    <div style="font-weight:700; color:#1a237e; font-size:13.5px; margin:12px 0 6px">二、核心信号</div>
+    <ul class="li">
+      <li><b class="up">隔夜外盘强修复</b>：费半 <b class="up">+4.24%</b>（博通+8.72%、美光+6.62%、阿斯麦+5.30%、AMD+3.15%、英伟达+1.56%）、纳指 <b class="up">+1.09%</b>、Meta +5.85%；中概金龙 +2.89%。今晨 KOSPI <b class="up">高开+1.95%</b>（SK海力士+3%）、日经 +0.96% 后盘中已 <b class="up">+2.1%</b>。<b>周五的费半强反弹 = 对周四 Nscale 暂停事件的修复</b>，映射连续第2日需要 A股今天验证承接。</li>
+      <li><b class="up">消费扩散日确立</b>：涨停57只中消费链占绝对多数，主线从"酒店/零售"扩散到<b>家电/乳品/影视/器械/个护</b>；概念榜西安自贸区+3.59%（6/7）、乳业+2.79%（32/35）、服务消费+2.59%（25/28）、社区团购+2.58%（35/41）、预制菜+2.01%（85/100）、新零售+1.87%（141/183）。</li>
+      <li><b class="dn">高位簇兑现律分簇验证</b>：会稽山 -5.46%（主力-3.40亿·超大-2.67亿）、天娱数科 -0.98%（-2.86亿·小单+2.45亿=价跌钱走）、西藏旅游高开+9.27%炸板收+5.50%——<b>规则110满格降档三板块（旅游/黄酒/化妆品）昨日两强一弱</b>，峨眉山A 一字3板是最后的信仰位。</li>
+      <li><b>科技链"价弱钱进"矛盾</b>：半导体 -3.35% 但 <b class="up">5D主力 +117.37亿（逆势吸筹）</b>；隔夜费半+4.24% 强映射。<b>映射≠承接第N次验证</b>——今日若半导体平开低走则确认"内资定价权"，若放量反包则修复升级。</li>
+      <li><b>政策面偏暖</b>：央行"综合运用降准降息、坚定维护金融市场稳定运行"+全国金融系统工作会议（12/11）；财政部同日传达中央经济工作会议精神；沪深交易所指数样本调整今日生效（创业板指调入太辰光等7只）；OpenAI 发布 GPT-6.3 Astra（长程自主执行·加速机器人端侧落地）、Kimi/Minimax 与昇腾合作；华为2026年经营规模有望破万亿。</li>
+      <li><b class="warn">解禁洪峰</b>：本周 47 家合计解禁 <b class="dn">1452.16亿</b>，其中交通银行一家 <b class="dn">1138.62亿</b>——大盘蓝筹供给端扰动，红利端承压。</li>
+    </ul>
+
+    <div style="font-weight:700; color:#1a237e; font-size:13.5px; margin:12px 0 6px">三、今日展望（预判）</div>
+    <p class="summary-p">
+      <b>平开偏强震荡，扩散日第二天防"高位簇补跌"。</b>指数按 CALIBER 维持 <b>sideways</b>：收盘 3629.10 与 MA5 <b>3631.42</b> 差 <b>-0.06%</b>（容差内）、3日累计 <b>-0.29%</b> 落在 ±1.5% 区间内——今天先看 <b>3631（MA5）收复与否</b>，站上 3640 才谈升级。
+    </p>
+    <p class="summary-p">
+      结构判断：<b>今日是"消费扩散接力"与"科技超跌反抽"的双线日</b>。消费链做<b>扩散新载体</b>（乳品/影视/小家电的首板/二板弱转强），<b>不追高位簇</b>（西安饮食5板/峨眉山A 3板一字只给条件档）；科技链（半导体/存储）有费半+4.24%的映射赔率，但<b>只做低吸分歧</b>、高开&gt;3%不追。<b>仓位定调：总仓 5-8%（执行 6%）</b>，节点给"新核心题材·中"，新核心题材档 20-30% 上限被"高位簇兑现开启 + 昨日涨停主力连续4日流出 + 解禁1452亿 + 超级央行周"四重压制<b>打折至 8% 以内</b>；单笔 ≤1.0%、单板块 ≤2%、新开合计 ≤3.5%。<b>封死股（西安饮食/峨眉山A/一鸣食品）只接开板回踩 ≤+2%，高开 &gt;3% 或续一字 = 放弃。</b>
+    </p>
+  </div>
+
+  <!-- ============ 2.1 DIFF1 · 今日核心看好标的 ============ -->
+  <div class="block-white">
+    <div class="sec-title">🏆 今日核心看好标的（V4.2 自然筛选 · 共 4 只）</div>
+    <div style="font-size:12.5px; margin-bottom:10px">
+      筛选口径：run_v42 实跑 <b>17 组</b>同细分 Pair（基准 2026-12-11 收盘；同细分业务同类 + 市值差≤5倍 + 当日涨幅 Top2），输出 <b>P1确认 7 组 / P2预警 3 组 / P2确认 1 组 / P1预警 4 组 / P3预警 1 组 / WAIT 1 组</b>。buyable（P1确认/P2预警）基础上叠加六道门：
+      <br>① <b>板块门</b>（板块当日为正）：酒店餐饮 +2.27%（8/9）✓、一般零售 +1.89%（51/60）✓、饮料乳品 +1.00%（26/26）✓、旅游及景区 +2.98%（22/25）✓；<b class="dn">板块门淘汰</b>：房地产开发 -0.87%（荣丰控股 P1确认也不进）、IT服务 -2.94%（信雅达/浙大网新 P1确认双正资金也不进——留观察）；<b class="warn">规则 110 复核</b>：小家电 20/20（当日主力/5D=63% 触发·欧圣电气观察不新开）、白电/乳品/个护未触发。
+      <br>② <b>外盘门</b>：费半 +4.24% 修复、KOSPI +1.95% → <b>外盘冲击项解除</b>；半导体/存储转"观察·条件低吸"档（映射第1日不追高）；大消费链与外盘脱敏 ✓。
+      <br>③ <b>竞价门</b>：西安饮食 5板一字（92500 封单3.72亿）、一鸣食品 2板（封单0.58亿）、曲江文旅 首板（封单0.22亿弱封）——9:25 高开 &gt;3% 或续一字 = 放弃，仅开板回踩 ≤+2% 接；中百集团 2板回封（封单0.77亿·盘中开板换手18.84%）——回封次日可正常买但同样守竞价门。
+      <br>④ <b>换手门</b>（&lt;25%）：西安饮食 2.93%（一字）/中百集团 18.84%/曲江文旅 19.68%/一鸣食品 4.30% ✓；<b class="dn">长虹美菱 30.07% 换手门淘汰</b>（P1确认也不进，另 5D/20D 双负）；好当家 28.86% 淘汰（P1预警）。
+      <br>⑤ <b>规则 89</b>：ADJ 28.94&gt;20 ✗ / 涨停 57&lt;60 ✗ / 放量 +2.85%&lt;10% ✗ / 跌停 3&lt;20 ✗ → <b>0/4 未触发</b>（情绪修复延续）。
+      <br>⑥ <b>资金门</b>（个股主力净流出即淘汰）：西安饮食 <b class="up">+1.01亿（超大+1.20亿·5D/20D双正）</b>/中百集团 <b class="up">+2.06亿 rank41</b>/曲江文旅 +0.43亿/一鸣食品 +0.91亿 rank90 → 通过；<b class="dn">资金门淘汰</b>：天娱数科 -2.86亿（超大-3.19亿·小单+2.45亿=价跌钱走）、会稽山 -3.40亿（高位派发确认）、西藏旅游 -0.10亿（炸板）、华天酒店 -0.15亿（连续第2日）、桂林旅游 -0.57亿、海信家电 -0.20亿、蓝色光标 -1.23亿（20D -45.59亿）。
+      <br>最终保留 <b>4 只，合计 3.4%</b>。
+    </div>
+
+    <div style="font-size:13px; line-height:1.85">
+      <b>1. 西安饮食 sz000721</b> ｜ <b class="up">P1确认（酒店餐饮 Pair leader · 5连板）</b>（「西安饮食×华天酒店」12/03 P1确认 → 12/04 INT → 12/07 反包恢复 → 12/10 维持 → 12/11 晋级5板，leader 定死 <b>A 西安饮食</b>）｜ 酒店餐饮 +2.27%（8/9·板块主力 +1.00亿）；个股主力 <b>+1.01亿（超大单 +1.20亿）</b>、5D +2.23亿 / 20D +2.64亿双正、换手仅 2.93%（一字板）。⚠️ 留痕：<b>5连板全场最高位</b>——仅开板回踩 ≤+2% 接，续一字放弃；华天酒店（资金门 -0.15亿连续2日淘汰）为对位腿。｜ 收盘 9.14、止损 8.41（-8%）。<br>
+      <b>2. 中百集团 sz000759</b> ｜ <b class="up">P1确认（一般零售 Pair 可交易腿 · 2板回封）</b>（「南宁百货×中百集团」12-10 新触发 D0：南宁 +9.93% ≥5%，12-10 P1确认 → 12-11 维持，leader 定死 <b>A 南宁百货（涨停高度标尺）</b>；中百为可交易腿）｜ 一般零售 +1.89%（51/60·板块主力 +5.28亿）+ 社区团购 +2.58%（35/41）；个股主力 <b>+2.06亿（rank 41·超大单 +2.02亿）</b>、换手 18.84%（盘中开板后回封·封单0.77亿）——<b class="up">回封次日可正常买</b>（守竞价门）。｜ 收盘 5.85、止损 5.38（-8%）。<br>
+      <b>3. 曲江文旅 sh600706</b> ｜ <b class="up">P2预警（旅游及景区 Pair buyable 腿 · 首板）</b>（「曲江文旅×峨眉山A」12/07 P1预警 → 12/08 P1预警 → 12/09 P1确认 → 12/11 P2预警，leader 定死 <b>B 峨眉山A（P2确认·持有态）</b>；曲江为 buyable 腿）｜ 旅游及景区 +2.98%（22/25）+ 主题公园 +2.75%（6/9）；个股主力 +0.43亿、换手 19.68%、市值 19.28亿小弹性。⚠️ 留痕：①<b>封单仅 0.22亿（弱封单）——可推但标注且不作首选</b>；②首板竞价门高开 &gt;3% 放弃；③市值小波动大、仓位压 0.8%。｜ 收盘 7.56、止损 6.96（-8%）。<br>
+      <b>4. 一鸣食品 sh605179</b> ｜ <b class="up">P1确认（饮料乳品 Pair leader · 2板）</b>（「一鸣食品×新乳业」12/07 P1预警 → 12/08 P1确认 → 12-10/12-11 维持，leader 定死 <b>A 一鸣食品</b>）｜ 饮料乳品 +1.00%（<b>26/26 满格全红</b>·板块主力 -0.12亿但 5D +8.48亿未触发规则110）+ 乳业概念 +2.79%（32/35）；个股主力 <b>+0.91亿（rank 90）</b>、5D +2.85亿 / 20D +2.83亿双正、换手仅 4.30%、2板封单 0.58亿。⚠️ 留痕：满格广度板块——次日扩散承接是唯一验证位，竞价门高开 &gt;3% 放弃。｜ 收盘 23.71、止损 21.81（-8%）。
+    </div>
+
+    <div class="scroll" style="margin-top:12px">
+      <table class="dt" style="min-width:600px">
+        <thead><tr><th>标的</th><th>代码</th><th>V4.2 阶段</th><th>12/11 收盘 / 涨跌</th><th>推荐原因（一句）</th><th>建议仓位 / 止损锚</th></tr></thead>
+        <tbody>
+          <tr><td><b>西安饮食</b></td><td>sz000721</td><td class="up">P1确认</td><td>9.14 / <span class="up">+9.99%</span></td><td>酒店餐饮 8/9 + 主力 +1.01亿 5D/20D 双正；5板高度标尺·一字条件档</td><td><b>1.0%</b> / 8.41</td></tr>
+          <tr><td><b>中百集团</b></td><td>sz000759</td><td class="up">P1确认</td><td>5.85 / <span class="up">+9.96%</span></td><td>一般零售 51/60 + 主力 +2.06亿 rank41；2板回封·回封次日可正常买</td><td><b>0.8%</b> / 5.38</td></tr>
+          <tr><td><b>曲江文旅</b></td><td>sh600706</td><td class="up">P2预警</td><td>7.56 / <span class="up">+10.04%</span></td><td>旅游及景区 22/25 + 主题公园 6/9；首板封单0.22亿弱封·标注不作首选</td><td><b>0.8%</b> / 6.96</td></tr>
+          <tr><td><b>一鸣食品</b></td><td>sh605179</td><td class="up">P1确认</td><td>23.71 / <span class="up">+10.02%</span></td><td>饮料乳品 26/26 满格 + 主力 +0.91亿 rank90；2板封单0.58亿·条件档</td><td><b>0.8%</b> / 21.81</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note-box">
+      <b>综合观察：以上 4 只为今日核心看好，方向=多（条件档为主），单票仓位上限 1.0%。</b>合计 3.4%，全部带竞价门（高开&gt;3%放弃）。<b>剔除留痕</b>：峨眉山A/桂林旅游（P2确认=持有态非新买）、长虹美菱（换手30.07%+5D/20D双负）、荣丰控股（板块门·房地产开发-0.87%）、信雅达/浙大网新（板块门·IT服务-2.94%·映射修复待确认）、天娱数科（资金门-2.86亿价跌钱走）、会稽山（资金门-3.40亿+板块负双杀）、九安医疗（P3预警一票否决）、横店影视/欧圣电气/好当家/中京电子（P1预警非buyable）、西藏旅游（资金门-0.10亿+炸板）。
+    </div>
+  </div>
+
+  <!-- ============ 3. 决策逻辑链 ============ -->
+  <div class="block-panel">
+    <div class="sec-title">🔗 决策逻辑链</div>
+    <div class="chain">
+      <div class="chain-item">
+        <span class="flow-tag">数据</span>12/11 成交 1.7142万亿（放量+474.8亿/+2.85%）、涨2924:跌2479（52.4%）、涨停57（东财）/58（westock）、跌停3、炸板15、梯队 5板×1（西安饮食）/3板×3/2板×11。<br>
+        <span class="flow-tag">分析</span>涨停仍 57&gt;50、昨日涨停溢价 <b class="up">+1.94% 仍为正</b>、封板率 79.2% 未破 35% ⇒ 退潮三项（跌停递增+高度断裂+溢价转负）0/3 齐备 → 不是退潮；但「昨日涨停」主力 -14.58亿连续第4日 + 高位簇兑现（会稽山-5.46/天娱-0.98）→ <b>分歧的下半场：扩散与兑现同时发生</b>。<br>
+        <span class="flow-tag">判断</span>emo_stage = <b>分歧（修复延续第2天·扩散日）</b>；节点维持 <b>新核心题材·中</b>（载体从酒店/零售扩散至家电/乳品/影视）。<br>
+        <span class="flow-tag">行动</span>模式收敛到 <b>M2 弱转强（2-3）</b> + <b>M3 回踩</b>（扩散新载体）；<b>高位簇只给条件档、不接首阴</b>。
+      </div>
+      <div class="chain-item">
+        <span class="flow-tag">数据</span>收盘 3629.10 vs 当日 MA5 3631.42（差 -0.06%）、3日累计 -0.29%（3639.59→3629.10）、量能 10日均量 97.24% / 20日均量 105.24%。<br>
+        <span class="flow-tag">分析</span>按 CALIBER 第1条，收盘与 MA5 差 -0.06% 在容差内、3日累计在 ±1.5% 内 → <b>不得因科创50 -2.82% 直接判 down</b>（宽基与结构背离）。<br>
+        <span class="flow-tag">判断</span>idx_trend = <b>sideways</b>（从昨日"down·事件性降档"回修），指数不再提供负向扣分；SENTIMENT=5"情绪狂热"与指数微跌并存 → 口径撕裂已标注。<br>
+        <span class="flow-tag">行动</span>升级触发器：<b>"3640 站稳 + 量 ≥1.8万亿 + 高度回 6板"三条件</b>→仓位升至 10-15%；跌破 3604（12/11日内低点）→ 0-1%。
+      </div>
+      <div class="chain-item">
+        <span class="flow-tag">数据</span>费半 +4.24%（博通+8.72%/美光+6.62%）、纳指+1.09%、今晨 KOSPI +1.95%（SK海力士+3%）/日经盘中 +2.1%；A股 12/11 半导体 -3.35%（5D主力 +117.37亿）/通信设备 -1.75%/元件 -1.99%。周五美股 CPI 年增 3.7% 居高。<br>
+        <span class="flow-tag">分析</span>外盘修复强 + A股超跌 + 半导体 5D 资金逆势 +117亿 = <b>"价弱钱进"</b>；但 12-11 教训：映射 24h 内可翻转（Nscale 暂停→周四大崩→周五反弹），映射第1日不给趋势权。<br>
+        <span class="flow-tag">判断</span>算力硬件（半导体/存储）= <b>观察·条件低吸档</b>，非反转确认；费半连续 2 日强映射 + A股放量反包才升档。<br>
+        <span class="flow-tag">行动</span>竞价平开或低开缩量才低吸（≤0.8%），高开 &gt;3% 不追；中京电子 P1预警+主力 -1.67亿 → 元件链不碰。
+      </div>
+      <div class="chain-item">
+        <span class="flow-tag">数据</span>消费扩散证据：零售 51/60、旅游 22/25、白电 10/10、乳品 26/26、小家电 20/20（主力/5D=63% 触发规则110）、个护 12/12；高位簇：西安饮食 5板一字、峨眉山A 3板一字、会稽山 -5.46%、天娱 -0.98%。<br>
+        <span class="flow-tag">分析</span>E1 连续性✓（消费链连续 5 日涨停数最多）+ E2 高度✓（5板西安饮食）+ E3 资金部分✓（零售 +5.28亿/酒店 +1.00亿/概念新零售 +13.80亿）+ E4 产业锚✓（中央经济工作会议居民增收定调）→ <b>四条件成立但扩散末端=兑现末端</b>。<br>
+        <span class="flow-tag">判断</span>new_core_theme = <b>true（消费复苏链·载体扩散）</b>；theme_strength = <b>medium</b>（扩散日 E1/E2 满足但高位簇资金转负，一票封顶不给 strong）。<br>
+        <span class="flow-tag">行动</span>只做<b>扩散新载体首板/二板弱转强</b>（一鸣/曲江/横店观察），小家电满格降档观察不新开；5板/3板一字只条件档。
+      </div>
+      <div class="chain-item">
+        <span class="flow-tag">数据</span>欧央行 12/17（预期加息25bp至2.75%）、日央行 12/18（预期至1.5%·1995年来最高）、甲骨文 12/15 财报、美光 12/18 财报、本周解禁 1452亿（交行一家 1138.62亿）、G20 峰会 12/14-15（迈阿密）。<br>
+        <span class="flow-tag">分析</span>超级央行周 + 解禁洪峰 + G20 地缘变量 = 大事件密度周；周五美股 CPI 3.7% 居高，紧缩交易随时反扑。<br>
+        <span class="flow-tag">判断</span>本周仓位天花板<b>锁死在 8%</b>；周初不重仓、事件前不加仓。<br>
+        <span class="flow-tag">行动</span>12/17-18 央行决议前不新增进攻仓；解禁占比大的标的不参与；14:00 后不开新仓。
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 4. 盘前30秒速览 ============ -->
+  <div class="block-white">
+    <div class="sec-title">⚡ 盘前 30 秒速览</div>
+    <ul class="li">
+      <li><b>① 竞价看四只表态</b>：<b>西安饮食</b>（5板一字，今高开&gt;+3%或续一字=放弃，开板≤+2%接——5板位"开板即分歧"是最大风险也是唯一买点）、<b>中百集团</b>（回封2板·回封次日胜率看竞价承接）、<b>曲江文旅</b>（弱封单0.22亿·竞价即见真章）、<b>一鸣食品</b>（2板·满格乳品接力验证）。</li>
+      <li><b>② 指数位</b>：3629.10 收盘 / MA5 <b>3631.42</b>（差-0.06%）/ 日内低点 <b>3604.43</b> / 降仓线 3604 / 清仓线 3580。</li>
+      <li><b>③ 量能门槛</b>：昨日 1.7142万亿（+2.85%）。维持 <b>≥1.6万亿</b> 为健康；&lt;1.5万亿 = 存量脉冲只减不加；≥1.8万亿+站上3640 = 升级信号。</li>
+      <li><b>④ 涨跌停预期</b>：涨停 50-65 区间为中性；&gt;70 且高度回 6板 = 升级；跌停 &gt;20 或昨日涨停溢价转负 = 退回防守（0-2%）。</li>
+      <li><b>⑤ 铁律A复核（9:25）</b>：隔夜外盘正向（费半+4.24%），"外盘冲击"项已排除，触发概率<b class="up">低</b>；但仍需盘中复核"普跌"是否出现（科技链若续崩 4300 只下跌情景）。</li>
+      <li><b>⑥ 油价 -5.88% 传导</b>：WTI 77.09（周跌7.16%，美伊降温预期）→ <b>油运/油气今日兑现压力</b>；航空（吉祥+4.58%/春秋+3.23%）成本端受益但 V4.2=WAIT 不定级，仅观察。</li>
+      <li><b>⑦ 今日事件</b>：G20 峰会（迈阿密 12/14-15·习主席出席）；深交所指数样本调整生效（创业板指调入太辰光/宏景科技等7只·调出神州泰岳/宋城演艺等）；白宫库克罢免听证会；OpenAI GPT-6.3 Astra 余温（端侧机器人）。</li>
+      <li><b>⑧ 一句话纪律</b>：<b>今日只做"扩散新载体弱转强"和"科技超跌低吸"两件事，其余全部放弃。</b>总仓 6%（区间5-8%），单笔 ≤1.0%，新开仓 ≤3.5%。</li>
+    </ul>
+    <div class="note-box">
+      <b>9:21 竞价快照</b>：自动化运行于 08:30，竞价数据尚未生成。<b>9:21 请以竞价V3信号卡为准</b>，重点比对上述 ①③⑤ 三项是否满足；若竞价涨幅榜被"消费扩散末端"占满且西安饮食续一字 → 说明高位簇进入纯接力阶段，<b>条件档全部放弃</b>，只等回踩；若半导体平开低开且缩量 → 低吸点位上移一档执行。
+    </div>
+  </div>
+
+  <!-- ============ 5. 节点狩猎·盘前定位 ============ -->
+  <div class="dark-card">
+    <div class="dc-title">🎯 节点狩猎 · 盘前定位　<span style="font-size:11px; color:#8fa8c4; font-weight:400">state v1 / writer=premarket / validate ok</span></div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px">
+      <div style="background:#0f1825; border-radius:9px; padding:11px; border-left:3px solid #7fc4ff">
+        <div style="font-size:11px; color:#8fa8c4">节点类型</div>
+        <div style="font-size:17px; font-weight:700; color:#7fc4ff; margin-top:2px">新核心题材·中</div>
+        <div style="font-size:11.5px; color:#b6c8dd; margin-top:2px">消费复苏链·载体扩散期 · 盈亏比收敛</div>
+      </div>
+      <div style="background:#0f1825; border-radius:9px; padding:11px; border-left:3px solid #ffb74d">
+        <div style="font-size:11px; color:#8fa8c4">情绪位置</div>
+        <div style="font-size:17px; font-weight:700; color:#ffb74d; margin-top:2px">分歧（修复延续第2天）</div>
+        <div style="font-size:11.5px; color:#b6c8dd; margin-top:2px">扩散与兑现同时发生 · 高位簇资金转负</div>
+      </div>
+    </div>
+
+    <table>
+      <tr><th style="width:92px">项</th><th>读数 / 依据</th></tr>
+      <tr>
+        <td>指数方向</td>
+        <td><b style="color:#7fc4ff">sideways（从 down 回修）</b><br>
+        收盘 <b>3629.10</b>（-0.65%）｜当日 MA5 <b>3631.42</b>（差 -0.06%）｜MA10 ≈3630 上方粘合<br>
+        3日累计 <b>-0.29%</b>（3639.59→3629.10）｜成交 1.7142万亿 = 10日均量 <b>97.24%</b> / 20日均量 <b>105.24%</b>（放量+2.85%）<br>
+        <span style="color:#8fa8c4; font-size:11.5px">CALIBER第1条：收盘与MA5贴合 + 3日累计在±1.5%内 ⇒ 不得因科创50 -2.82% 直接判down（宽基与结构背离，非趋势下跌）</span></td>
+      </tr>
+      <tr>
+        <td>情绪结构</td>
+        <td>涨停 <b>57（东财）/58（westock·取保守）</b>（昨62）｜跌停 <b>3</b>（昨6）｜炸板 15 → 封板率 <b>79.2%</b><br>
+        连板高度 <b>5板（西安饮食）</b>｜梯队 3板×3（峨眉山A/华新精科/东信和平）/2板×11/首板42｜晋级率 1进2 <b>23.9%（11/46·自算·回升）</b><br>
+        <b style="color:#a5e8b0">lb_idx_chg = +1.94%（实测·westock「昨日涨停」概念 37/62 红·红盘率59.7%）</b><br>
+        交叉验证：昨日连板 <b>+1.20%</b>（7/14）·昨日首板 +2.01%（22/37）·昨日触板 <b class="dn">-3.33%</b>（8/30）<br>
+        <span style="color:#ff8a65; font-size:11.5px">⚠「昨日涨停」主力 -14.58亿（连续第4日·累计约-63.4亿）——溢价正但主力在撤</span></td>
+      </tr>
+      <tr>
+        <td>推荐模式</td>
+        <td>
+          <b style="color:#7fc4ff">M2 弱转强（2-3）</b>｜信号：扩散新载体首板/二板烂板回封，今竞价高开 &gt;3% 表态 → 分歧日核心买点｜赔率 <b>回撤5% / 上行10-15% ≈ 2-3</b><br>
+          <b style="color:#7fc4ff">M3 回踩（扩散载体）</b>｜信号：主线扩散端回踩不破分时低点｜赔率 <b>回撤4% / 上行10% ≈ 2.5</b><br>
+          <span style="color:#ffb74d">已排除：M4（补涨，扩散末端补涨=接刀）、M5（双头二波，无二波结构）、M1（2进3加强，高位簇资金转负不给加强权）</span>
+        </td>
+      </tr>
+      <tr>
+        <td>仓位规则<br><span style="color:#8fa8c4; font-size:11px">（具体数字）</span></td>
+        <td>
+          引擎 position_rule：<b>新核心题材档（20-30%上限）</b><br>
+          <b style="color:#ffb74d">本策略打折执行 → 总仓 5-8%（执行 6%）</b>；单一板块 ≤2%；<b>单笔 ≤1.0%</b>；新开仓合计 ≤3.5%<br>
+          分层：消费扩散新载体 1.6% ｜ 酒店餐饮/零售高位簇条件档 1.8% ｜ 半导体/存储条件低吸 0-0.8% ｜ 防御端观察 0-0.5%<br>
+          <b style="color:#ff8a65">降仓触发</b>：跌停&gt;20 或 昨日涨停溢价转负 → 总仓压至 0-2%；放量跌破 <b>3604.43</b> → 0-1%；跌破 <b>3580</b> → 清仓<br>
+          <b style="color:#a5e8b0">升级触发（三条件全满足→10-15%）</b>：① 收盘站上 <b>3640</b> 且不破 MA5；② 量 ≥<b>1.8万亿</b>；③ 高度回 <b>≥6板</b>
+        </td>
+      </tr>
+      <tr>
+        <td>错配预警</td>
+        <td>
+          <span style="color:#ff8a65">① 外强内弱错配</span>：费半+4.24%/KOSPI+1.95% ↔ A股半导体昨日 -3.35%。映射强度≠承接强度，<b>反抽≠反转</b>；映射第1日不给趋势权。<br>
+          <span style="color:#ff8a65">② 情绪与指数错配</span>：westock SENTIMENT=5"情绪狂热"（涨停&gt;50）↔ 指数微跌+科创50 -2.82%。<b>情绪在小票不在指数</b>，SECTOR_WIDTH=2"防御为主"与涨家52.4%矛盾已滞后剔除（第11次）。<br>
+          <span style="color:#ff8a65">③ 高位簇 vs 低位簇错配</span>：西安5板/峨眉3板一字 ↔ 会稽山-5.46%/天娱-0.98%。兑现律分簇进行中，<b>高位簇只条件档</b>。<br>
+          <span style="color:#ff8a65">④ 事件密度错配</span>：欧央行(12/17)+日央行(12/18)+美光(12/18)+甲骨文(12/15)+解禁1452亿(本周) → <b>仓位天花板锁 8%</b>。
+        </td>
+      </tr>
+      <tr>
+        <td>口径自检</td>
+        <td>
+          <b style="color:#a5e8b0">caliber_flags = 4 条（全部已标注处置）</b>
+          <div class="flag" style="margin-top:6px">caliber_flags: [SECTOR_WIDTH_LAGGED(第11次·剔除采信), SENTIMENT_VS_INDEX_SPLIT(狂热vs指数微跌·并存标注), LIMITUP_DUAL_SOURCE(东财57/westock58·取保守), RULE110_PARTIAL(小家电20/20主力/5D=63%触发·白电/乳品/个护未触发)]<br>lb_idx_chg: +1.94% 实测（westock「昨日涨停」37/62）· 交叉「昨日连板」+1.20% 一致方向<br>validate: ok=true / errors=[] / warnings=[]<br>version: 1 / writers: ["premarket:init"]</div>
+          <span style="color:#8fa8c4; font-size:11.5px; display:block; margin-top:6px">说明：封板率 79.2% 为东财涨停池口径自算（57/(57+15)）；1进2 23.9% 为自算（11/46）——梯队口径连续第4日自算补齐，竞价档仍建议复核。涨停数双源（东财57/westock58）取保守值 57 标注分歧。</span>
+        </td>
+      </tr>
+    </table>
+
+    <div style="margin-top:14px; background:#0f1825; border-radius:9px; padding:12px; border-left:3px solid #7fc4ff">
+      <div style="font-size:12.5px; font-weight:700; color:#7fc4ff; margin-bottom:7px">交易三问</div>
+      <div style="font-size:12.5px; color:#dbe6f4; line-height:1.9">
+        <b>Q1 什么节点？</b>新核心题材·中（消费复苏链·载体扩散期）——主线成立（E1-E4四条件）但扩散末端+高位簇兑现，是"能买但要挑位子"的节点，不是满仓节点。<br>
+        <b>Q2 什么模式？</b>M2 弱转强（2-3）为主，M3 回踩为辅。<b>只在这两个模式下出手</b>，扩散末端补涨（M4）与高位簇接力今日不做。<br>
+        <b>Q3 赔率多少？</b>M2：回撤5% / 上行10-15% = <b>2-3倍</b>；M3：回撤4% / 上行10% = <b>2.5倍</b>。低于 2 倍的标的一律放弃——扩散日第二天追进场的赔率天然收缩。
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 5.1 DIFF2 · V4.2 解释层 ============ -->
+  <div class="block-white">
+    <div class="sec-title">🧬 V4.2 解释层（Pair 定级 · run_v42 实跑）</div>
+    <div style="font-size:12.5px; margin-bottom:10px">
+      实跑脚本：<b>研究/v42_grade_pair.py::run_v42</b>（17 组，输出文件 <span style="font-family:monospace">_v42_run_20261214.json</span>）；<b>配对口径 = 同细分业务同类 + 市值差≤5倍 + 当日涨幅 Top2</b>（跨细分禁配）；数据基准 <b>2026-12-11 收盘</b>（腾讯前复权日K）。state 字段以脚本输出为唯一准绳，禁手算。
+    </div>
+    <div class="scroll">
+      <table class="dt" style="min-width:720px">
+        <thead><tr><th>Pair（配对双方）</th><th>细分</th><th>state</th><th>leader</th><th>buyable</th><th>trace 摘要（脚本原文尾段）</th></tr></thead>
+        <tbody>
+          <tr><td>西安饮食 × 华天酒店</td><td>酒店餐饮</td><td class="up"><b>P1确认</b></td><td>A 西安饮食</td><td class="up">✓</td><td>12-03:P1确认 · 12-07:反包恢复 · 12-10:P1确认 · 12-11 晋级5板</td></tr>
+          <tr><td>南宁百货 × 中百集团</td><td>一般零售</td><td class="up"><b>P1确认</b></td><td>A 南宁百货（高度标尺）</td><td class="up">✓</td><td>12-08:P1预警 · 12-09:P1预警 · 12-10:P1确认 · 12-11 维持</td></tr>
+          <tr><td>一鸣食品 × 新乳业</td><td>饮料乳品</td><td class="up"><b>P1确认</b></td><td>A 一鸣食品</td><td class="up">✓</td><td>12-07:P1预警 · 12-08:P1确认 · 12-11 维持（新乳业腿主力-0.06亿淘汰）</td></tr>
+          <tr><td>曲江文旅 × 峨眉山A</td><td>旅游及景区</td><td class="warn"><b>P2预警</b></td><td>B 峨眉山A</td><td class="up">✓</td><td>12-07:P1预警 · 12-09:P1确认 · 12-11:P2预警（曲江 buyable 腿）</td></tr>
+          <tr><td>西藏旅游 × 峨眉山A</td><td>旅游及景区</td><td class="up">P1确认</td><td>B 峨眉山A</td><td class="up">✓</td><td>12-07:P1预警 · 12-09:P1确认 · 12-11 维持（西藏腿炸板+资金门淘汰）</td></tr>
+          <tr><td>桂林旅游 × 峨眉山A</td><td>旅游及景区</td><td class="warn">P2确认</td><td>B 峨眉山A</td><td class="dn">✗ 持有态</td><td>12-08:P1预警 · 12-10:P2预警 · 12-11:P2确认（桂林腿主力-0.57亿）</td></tr>
+          <tr><td>天娱数科 × 蓝色光标</td><td>广告营销</td><td class="warn">P2预警</td><td>A 天娱数科</td><td class="dn">✗ 资金门</td><td>12-08:P1预警 · 12-10:P1确认 · 12-11:P2预警（-2.86亿价跌钱走）</td></tr>
+          <tr><td>会稽山 × 古越龙山</td><td>非白酒</td><td class="warn">P2预警</td><td>A 会稽山</td><td class="dn">✗ 双杀</td><td>12-08:P1确认 · 12-11:P2预警（-5.46%/-3.40亿·板块-0.02%）</td></tr>
+          <tr><td>荣丰控股 × 光大嘉宝</td><td>房地产开发</td><td class="up">P1确认</td><td>A 荣丰控股</td><td class="dn">✗ 板块门</td><td>12-08:P1预警 · 12-10:P1确认 · 12-11 维持（板块-0.87%不进）</td></tr>
+          <tr><td>信雅达 × 浙大网新</td><td>IT服务</td><td class="up">P1确认</td><td>B 浙大网新</td><td class="dn">✗ 板块门</td><td>12-07:W1_END · 12-10:P1预警 · 12-11:P1确认（板块-2.94%留观察）</td></tr>
+          <tr><td>长虹美菱 × 海信家电</td><td>白色家电</td><td class="up">P1确认</td><td>A 长虹美菱</td><td class="dn">✗ 换手门</td><td>12-04:P1预警 · 12-10:P2预警 · 12-11:P1确认（换手30.07%+5D/20D负）</td></tr>
+          <tr><td>九安医疗 × 鱼跃医疗</td><td>医疗器械</td><td class="dn"><b>P3预警</b></td><td>A 九安医疗</td><td class="dn">✗ 一票否决</td><td>12-08:P1确认 · 12-10:P2确认 · 12-11:P3预警（+10.00% 加速末段）</td></tr>
+          <tr><td>横店影视 × 金逸影视</td><td>影视院线</td><td class="neu">P1预警</td><td>A 横店影视</td><td class="dn">✗</td><td>12-03:P1确认 · 12-04:INT · 12-11:P1预警（观察池）</td></tr>
+          <tr><td>欧圣电气 × 新宝股份</td><td>小家电</td><td class="neu">P1预警</td><td>A 欧圣电气</td><td class="dn">✗</td><td>12-07:INT · 12-11:P1预警（+规则110满格降档）</td></tr>
+          <tr><td>好当家 × 獐子岛</td><td>渔业</td><td class="neu">P1预警</td><td>B 獐子岛</td><td class="dn">✗</td><td>12-10:INT · 12-11:P1预警（好当家换手28.86%淘汰）</td></tr>
+          <tr><td>中京电子 × 东晶电子</td><td>元件</td><td class="neu">P1预警</td><td>A 中京电子</td><td class="dn">✗</td><td>12-04:INT · 12-11:P1预警（-7.67%近中断线·外盘门留痕）</td></tr>
+          <tr><td>吉祥航空 × 春秋航空</td><td>航空机场</td><td class="neu">WAIT</td><td>B 春秋航空(暂)</td><td class="dn">✗</td><td>11-09:INT 后空窗 · 未配对触发 D0 → 不定级</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="font-size:12.5px; margin-top:10px">
+      <b>股票级聚合（跨 Pair 取最高：P3确认&gt;P3预警&gt;P2确认&gt;P2预警&gt;P1确认&gt;P1预警，同级确认&gt;预警）</b>：峨眉山A = <b>P2确认</b>（桂林对&gt;曲江对&gt;西藏对，持有态非新买）；西安饮食 P1确认、南宁百货 P1确认、中百集团 P1确认、一鸣食品 P1确认、天娱数科 P2预警、会稽山 P2预警、曲江文旅 P2预警、荣丰控股 P1确认、信雅达/浙大网新 P1确认、长虹美菱 P1确认；凡拓×利亚德口径不涉及。<b>隐含配对（未标配对双方）不采信（铁律5）。</b>
+    </div>
+    <div class="flag" style="margin-top:8px">回显校验：run_v42 state 原文 = P1确认7 / P2预警3 / P2确认1 / P1预警4 / P3预警1 / WAIT 1（17组）——与正文一致 ✓　数据基准日：2026-12-11 收盘 ✓　配对法：同细分业务同类+市值差≤5倍+当日涨幅Top2 ✓</div>
+  </div>
+
+  <!-- ============ 5.2 节点对账修正卡 ============ -->
+  <div class="block-white">
+    <div class="sec-title">🧾 节点对账修正卡</div>
+    <div style="font-size:12.5px; margin-bottom:10px">
+      <b>今日 state v1（premarket 08:30 由本报告 init），未发生多写者 override。</b>与上一交易日（12/11 state v2）相比的口径修正与延续留痕：
+    </div>
+    <div class="scroll">
+      <table class="dt" style="min-width:620px">
+        <thead><tr><th>字段</th><th>12/11 v2（初版/盘中）</th><th>12/14 v1（本日初版）</th><th>依据</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><b>idx_trend</b></td>
+            <td class="dn">down（外盘冲击预警·事件性降档）</td>
+            <td class="up">sideways</td>
+            <td>CALIBER 第1条复核：收盘 3629.10 与 MA5 3631.42 差 -0.06% 在容差内、3日累计 -0.29% 在 ±1.5% 内 ⇒ 不得因科创50 -2.82% 或费半周四 -4.69% 直接判 down；周五费半 +4.24% 修复，外盘冲击项解除</td>
+          </tr>
+          <tr>
+            <td><b>emo_stage</b></td>
+            <td class="warn">分歧（修复第1日）</td>
+            <td class="warn">分歧（修复延续第2天·扩散日）</td>
+            <td>退潮三条件 0/3（涨停 57&gt;50 ✓ / 溢价 +1.94% 正 ✓ / 封板率 79.2% ✓）→ 维持分歧；新增"扩散与兑现并存"标注（高位簇资金转负）</td>
+          </tr>
+          <tr>
+            <td><b>lb_idx_chg</b></td>
+            <td class="up">+2.91%（实测）</td>
+            <td class="up">+1.94%（实测）</td>
+            <td>westock「昨日涨停」概念 37/62 红（59.7%），交叉「昨日连板」+1.20% 一致；溢价仍正但幅度收敛、主力连续第4日净流出 → 接力质量边际转弱</td>
+          </tr>
+          <tr>
+            <td><b>new_core_theme</b></td>
+            <td class="up">true（信创证伪→消费承接）</td>
+            <td class="up">true（消费复苏链·载体扩散）</td>
+            <td>E1 连续性✓（消费链连续5日涨停最多）+ E2 高度✓（5板西安饮食）+ E3 资金部分✓（零售+5.28亿/新零售概念+13.80亿）+ E4 产业锚✓（中央经济工作会议居民增收/搞活经营主体定调）——本项维持，无差异</td>
+          </tr>
+          <tr>
+            <td><b>theme_strength</b></td>
+            <td class="warn">medium</td>
+            <td class="warn">medium</td>
+            <td>四条件成立但高位簇兑现开启（会稽山-5.46%/天娱-0.98%）+「昨日涨停」主力连续4日流出 ⇒ <b>扩散末端一票封顶 medium</b>，不给 strong</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="ok-box" style="display:flex; gap:10px; align-items:flex-start">
+      <div style="font-size:20px; line-height:1">🟢</div>
+      <div>
+        <b>对账状态：🟢 已复核（idx_trend 回修 1 档 + 4 项维持留痕）</b><br>
+        <span style="font-size:12px">12/11 的 down 是<b>事件性降档</b>（费半崩盘外盘门），周五费半 +4.24% 反弹后冲击项解除 → 本日收盘口径回修为 sideways，属"CALIBER 允许的收盘口径优先"复核而非方向翻转。<b>裁定结论</b>：以 state v1（本日 premarket）为准；若 9:21 竞价信号卡或 10:00 盘中复核与本次分叉，须走 override --reason 留痕，不得另建 state。</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 6. 隔夜外盘 ============ -->
+  <div class="block-white">
+    <div class="sec-title">🌍 隔夜外盘 <span style="font-size:11px; color:#78889c; font-weight:400">（数据日期：美股 2026-12-11 收盘 / 亚太 2026-12-14 开盘）</span></div>
+    <div class="scroll">
+      <table class="dt" style="min-width:560px">
+        <thead><tr><th>市场</th><th>收盘/最新</th><th>涨跌</th><th>要点</th></tr></thead>
+        <tbody>
+          <tr><td>道琼斯</td><td>48,993.88</td><td class="dn">-0.31%</td><td>-154.71点·创11/20以来新低；<b>周跌 3.48%（连续第2周跌）</b></td></tr>
+          <tr><td>纳斯达克</td><td>23,587.96</td><td class="up">+1.09%</td><td>+253.62点；周跌 2.48%</td></tr>
+          <tr><td>标普500</td><td>7,066.17</td><td class="up">+0.28%</td><td>周跌约 3.16%</td></tr>
+          <tr style="background:#fff8e1!important"><td><b>费城半导体 SOX</b></td><td>—</td><td class="up"><b>+4.24%</b></td><td><b>强修复日</b>：博通 <b class="up">+8.72%</b>、美光 <b class="up">+6.62%</b>、阿斯麦+5.30%、AMD+3.15%、英伟达+1.56%；戴尔 <b class="dn">-8.85%</b>（两日-15%）</td></tr>
+          <tr><td>科技巨头</td><td>—</td><td class="up">分化</td><td><b class="up">Meta +5.85%</b>、亚马逊+1%；微软/谷歌/苹果收跌；Anthropic +4.68%</td></tr>
+          <tr><td>中概/金龙</td><td>—</td><td class="up">+2.89%</td><td><b>周累计 +4.64% 显著跑赢美股</b>——中概强于大盘=外资风偏修复信号</td></tr>
+          <tr style="background:#fff8e1!important"><td><b>KOSPI（今晨）</b></td><td>5,163.16</td><td class="up"><b>+1.95%</b></td><td><b>SK海力士 +3%</b>——A股存储/半导体今日的外部映射锚</td></tr>
+          <tr><td>日经225（今晨）</td><td>58,118.90</td><td class="up">+0.96%</td><td>08:10 已扩大至 <b class="up">+2.1%（58,752.82）</b>；12月大型制造商短观 27（预26）</td></tr>
+          <tr><td>WTI原油（1月）</td><td>77.09</td><td class="dn"><b>-5.88%</b></td><td><b>美伊冲突降温预期（众议院决议）+需求不振</b>；周跌 7.16%·布油周跌 7.49%</td></tr>
+          <tr><td>COMEX黄金</td><td>3,743.9</td><td class="dn">-0.05%</td><td>白银 <b class="dn">-1.33%</b>；伦敦金现周跌 1.70%——<b class="warn">金价口径分歧（3743.9期货 vs 3725.9现货）已留痕，贵金属方向维持回避</b></td></tr>
+          <tr><td>10Y美债 / 美CPI</td><td>4.88% / 3.7%</td><td class="neu">回落</td><td>收益率周下行13BP；11月CPI年增3.7%仍居高 → <b>紧缩交易未解除</b></td></tr>
+          <tr><td>人民币</td><td>6.6785</td><td class="neu">偏弱</td><td>12/11 收贬65点；美元指数周五转跌</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note-box">
+      <b>信号解读：</b>隔夜是"<b>AI 信仰修复 + 地缘降温</b>"的组合。①费半 +4.24% 是对周四 Nscale 暂停事件的<b>修复性反弹</b>——但按 12-11 教训"映射 24h 内可翻转"，今日只算<b>映射第2日</b>，A股承接放量才升档；②KOSPI +1.95%（海力士+3%）确认存储链外需仍在；③<b>油价单日 -5.88%</b> 是地缘降温信号——油气/油运今日兑现压力，航空/物流成本端受益；④金价期货微跌但白银 -1.33%，紧缩交易下贵金属继续回避。<br>
+      <b>但必须打折</b>：纳指+1.09% vs 道指-0.31% = <b>结构性反弹而非全面转暖</b>；美股三大指数周线仍全跌（道-3.48%/标普-3.16%），超级央行周（12/17欧央行·12/18日央行）前，外盘给出的只是"反抽窗口"。
+    </div>
+  </div>
+
+  <!-- ============ 7. 市场全景 ============ -->
+  <div class="block-white">
+    <div class="sec-title">📊 市场全景 <span style="font-size:11px; color:#78889c; font-weight:400">（数据日期 2026-12-11 收盘 · westock 实测）</span></div>
+
+    <div class="scroll" style="margin-bottom:14px">
+      <table class="dt" style="min-width:580px">
+        <thead><tr><th>指数</th><th>收盘</th><th>涨跌幅</th><th>最高/最低</th><th>成交额</th><th>备注</th></tr></thead>
+        <tbody>
+          <tr><td>上证指数</td><td>3,629.10</td><td class="dn">-0.65%</td><td>3634.02 / 3604.43</td><td>8,519亿</td><td>微破 MA5 3631.42（-0.06%）·3日累计-0.29%容差内</td></tr>
+          <tr><td>深证成指</td><td>10,684.36</td><td class="dn">-1.03%</td><td>10741.99 / 10530.46</td><td>8,623亿</td><td>科技权重拖累</td></tr>
+          <tr><td>创业板指</td><td>2,316.96</td><td class="dn">-0.96%</td><td>2341.09 / 2262.48</td><td>3,880亿</td><td>日内深V收窄跌幅</td></tr>
+          <tr><td>科创50</td><td>1,347.97</td><td class="dn">-2.82%</td><td>1353.99 / 1327.82</td><td>1,349亿</td><td><b class="dn">最弱</b>·半导体权重续砸</td></tr>
+          <tr><td>中证1000</td><td>6,135.91</td><td class="dn">-0.84%</td><td>6172.65 / 6020.58</td><td>3,145亿</td><td>小微盘强于权重（涨家52.4%）</td></tr>
+          <tr><td>沪深300</td><td>3,989.75</td><td class="dn">-0.68%</td><td>3995.91 / 3952.37</td><td>4,699亿</td><td>权重缩量护盘</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi" style="border-left-color:#c62828"><div class="k">涨跌家数</div><div class="v"><span class="up">2924</span> / <span class="dn">2479</span></div><div style="font-size:11px; color:#5a6b80">上涨占比 52.4% · 平180 · 涨跌比1.18</div></div>
+      <div class="kpi" style="border-left-color:#e65100"><div class="k">涨停 / 跌停</div><div class="v"><span class="up">57</span> / <span class="dn">3</span></div><div style="font-size:11px; color:#5a6b80">炸板15·封板率79.2%·1进2 23.9%·高度5板</div></div>
+      <div class="kpi" style="border-left-color:#0d47a1"><div class="k">两市成交</div><div class="v">1.7142万亿</div><div style="font-size:11px; color:#5a6b80">放量+474.8亿(+2.85%)·10日均量97.24%/20日均量105.24%</div></div>
+      <div class="kpi" style="border-left-color:#2e7d32"><div class="k">市场评分</div><div class="v"><span class="up">28.94</span> / 22.94</div><div style="font-size:11px; color:#5a6b80">调整/原始 · 前值28.42↑ · 情绪5分(狂热)·技术5分(极强)</div></div>
+    </div>
+    <div style="font-size:11.5px; color:#78889c; margin-bottom:14px">注：市场评分 28.94 仍处"混沌偏暖"区间（与情绪"分歧"定性并存：<b>评分抬升来自涨停溢价+宽度修复，但 SECTOR_WIDTH=2"防御为主"与涨家 52.4% 矛盾 → 第11次滞后剔除</b>——这正是"小票情绪市"的量化画像）。</div>
+
+    <div style="font-weight:700; color:#1a237e; font-size:13px; margin-bottom:7px">板块排行（12/11 收盘 · 申万）</div>
+    <div class="scroll" style="margin-bottom:14px">
+      <table class="dt" style="min-width:560px">
+        <thead><tr><th>方向</th><th>领涨行业</th><th>领跌行业</th></tr></thead>
+        <tbody>
+          <tr><td>行业</td><td class="up">小家电 +4.87%（20/20）｜厨卫电器 +4.69%（9/9）｜渔业 +3.87%（5/6）｜旅游及景区 +2.98%（22/25）｜航空机场 +2.27%｜酒店餐饮 +2.27%（8/9）｜影视院线 +1.97%｜一般零售 +1.89%（51/60）</td><td class="dn">贵金属 -3.93%（0/11）｜其他电子 -3.40%｜半导体 -3.35%（26/183）｜黑色家电 -3.12%｜IT服务 -2.94%｜航天装备 -2.20%｜元件 -1.99%｜软件开发 -1.89%｜通信设备 -1.75%</td></tr>
+          <tr><td>概念</td><td class="up">西安自贸区 +3.59%（6/7）｜乳业 +2.79%（32/35）｜主题公园 +2.75%｜免税店 +2.64%｜服务消费 +2.59%（25/28）｜社区团购 +2.58%（35/41）｜预制菜 +2.01%｜<b>昨日涨停 +1.94%（37/62）</b>｜新零售 +1.87%（141/183）</td><td class="dn">昨日触板 -3.33%｜昨日高换手 -1.81%｜覆铜板 -2.32%｜陶瓷基板 -2.02%｜科创板做市股 -0.44%｜大基金/存储链分化</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="font-weight:700; color:#1a237e; font-size:13px; margin-bottom:7px">板块资金流（主力净额 · 亿元）</div>
+    <div class="scroll" style="margin-bottom:14px">
+      <table class="dt" style="min-width:520px">
+        <thead><tr><th>净流入 TOP5</th><th>金额</th><th>净流出 TOP5</th><th>金额</th></tr></thead>
+        <tbody>
+          <tr><td>电力</td><td class="up">+17.69亿</td><td>IT服务</td><td class="dn">-32.79亿</td></tr>
+          <tr><td>电池</td><td class="up">+14.32亿</td><td>软件开发</td><td class="dn">-26.32亿</td></tr>
+          <tr><td>汽车零部件</td><td class="up">+6.65亿</td><td>医疗服务</td><td class="dn">-9.14亿</td></tr>
+          <tr><td>医疗器械</td><td class="up">+3.78亿</td><td>证券</td><td class="dn">-7.84亿</td></tr>
+          <tr><td>化学制品</td><td class="up">+3.65亿</td><td>白酒</td><td class="dn">-7.31亿</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="font-size:11.5px; color:#78889c; margin-bottom:14px">注：资金画像"<b>防守+制造承接，科技软件大撤离</b>"——电力/电池/汽车零部件承接；IT服务+软件开发两日合计净流出约 59 亿；半导体单日 -3.76亿但 <b class="up">5D +117.37亿</b>（价弱钱进·吸筹与杀跌并存）。</div>
+
+    <div style="font-weight:700; color:#1a237e; font-size:13px; margin-bottom:7px">近3日主线轮动轨迹</div>
+    <div class="scroll">
+      <table class="dt" style="min-width:560px">
+        <thead><tr><th>日期</th><th>当日最强</th><th>当日最弱</th><th>高度</th><th>轮动判断</th></tr></thead>
+        <tbody>
+          <tr><td><b>12/09 周二</b></td><td class="up">科创50 +1.09% 唯一红·信创/量子安全线（新核心题材首判）</td><td class="dn">创业板 -1.35%·中证1000 -0.96%</td><td>5板×1/4板×1</td><td>分歧衰减第3日·缩量1.42万亿</td></tr>
+          <tr><td><b>12/10 周三</b></td><td class="up">普涨日（4671:786·83%）·消费主线确立（零售/酒店/旅游/广告营销）·天娱+8.22亿rank4</td><td class="dn">防御端（白酒19/19例外·规则111）</td><td>4板×2（西安饮食/会稽山）</td><td>情绪修复第1日·放量1.67万亿</td></tr>
+          <tr><td><b>12/11 周四</b></td><td class="up">消费扩散日：小家电+4.87%/白电/乳品/渔业/旅游/影视全开花；西安饮食5板</td><td class="dn">贵金属-3.93%（0/11）·半导体-3.35%·IT服务-2.94%</td><td>5板×1/3板×3</td><td><b class="warn">扩散与兑现并存</b>：高位簇资金转负</td></tr>
+          <tr><td><b>12/14 今日（预判）</b></td><td class="up">消费扩散新载体弱转强（乳品/影视）· 科技超跌条件低吸（费半映射）</td><td class="dn">高位簇（5板/3板一字兑现）· 油气油运（油价-5.88%）· 贵金属续压</td><td>看西安饮食6板 or 断板</td><td class="warn">双线日：只做低吸与弱转强，<b>扩散末端不追高</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note-box" style="margin-top:12px">
+      <b>轮动警示：</b>主线连续 3 日未切换（消费复苏链），但<b>载体在快速扩散</b>（酒店→零售→广告营销→旅游/黄酒→家电/乳品/影视/器械）——扩散轮动周期约 1 天/载体。按体系规则：扩散末端 <b>任何"新载体首板"都只配 0.5-0.8% 试错仓</b>；同时高位簇兑现律已启动（会稽山-5.46%），<b>5板/3板一字位是全场最危险的位置</b>（12-08 太辰光/长虹前车）。
+    </div>
+  </div>
+
+  <!-- ============ 8. 板块共识度与方向表 ============ -->
+  <div class="dark-card">
+    <div class="dc-title">⭐ 板块共识度与方向表（节点门控版 · state v1 新核心题材·中·扩散日降档）</div>
+    <div class="scroll">
+      <table style="min-width:1180px; font-size:12px">
+        <thead>
+          <tr>
+            <th style="width:92px">板块</th><th style="width:44px">评分</th><th style="width:70px">共识度</th><th style="width:78px">适配节点</th><th style="width:74px">适配模式</th><th style="width:50px">赔率</th><th style="width:104px">操作判断</th><th style="width:86px">建议仓位</th><th style="width:180px">核心策略</th><th style="width:190px">核心个股建议</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>消费扩散新载体<br>（乳品/影视/渔业）</b></td><td>72</td><td>高（乳品26/26·影视17/19·渔业5/6·新零售141/183）</td><td>新核心题材·中</td><td>M2弱转强<br><span style="color:#8fa8c4; font-size:10.5px">扩散载体</span></td><td>1:2.5</td>
+            <td><span class="badge b-blu">多·主攻（条件档）</span></td><td><b>1.6%</b><br><span style="font-size:10.5px; color:#8fa8c4">单笔≤0.8%</span></td>
+            <td>乳品 26/26 满格但主力/5D 仅 1.4%（未触发规则110）——扩散中段。<b>一鸣食品 2板为板块锚</b>、曲江文旅首板弱封单标注；扩散末端新首板一律 ≤0.5% 试错、不追竞价高开&gt;3%</td>
+            <td><b>一鸣食品</b>（23.71·leader·2板·止损21.81）｜<b>曲江文旅</b>（7.56·P2预警·弱封单0.22亿·止损6.96）｜横店影视（P1预警·观察池不下单）</td>
+          </tr>
+          <tr>
+            <td><b>酒店餐饮/零售<br>（高位簇）</b></td><td>65</td><td>高（酒店8/9·零售51/60·主力+1.00/+5.28亿）</td><td>新核心题材·中</td><td>M2弱转强</td><td>1:2.0</td>
+            <td><span class="badge b-blu">分歧·条件档</span></td><td><b>1.8%</b><br><span style="font-size:10.5px; color:#8fa8c4">西安1.0+中百0.8</span></td>
+            <td>西安饮食 5板=全场高度标尺，<b>开板≤+2%接·续一字放弃</b>（5板位是最危险位置）；中百集团回封2板主力+2.06亿rank41 可正常买；峨眉山A P2确认=持有态不新开</td>
+            <td><b>西安饮食</b>（9.14·leader·5板·止损8.41）｜<b>中百集团</b>（5.85·回封2板·止损5.38）｜南宁百货（2板·高度标尺观察）｜峨眉山A（持有者持有）</td>
+          </tr>
+          <tr>
+            <td><b>半导体/存储/算力<br>（费半映射）</b></td><td>55</td><td>中（外盘4/5·内资2/5·5D资金+117.37亿）</td><td>—</td><td>条件低吸<br><span style="color:#8fa8c4; font-size:10.5px">非模式内</span></td><td>1:2.0</td>
+            <td><span class="badge b-org">观察·条件低吸</span></td><td><b>0-0.8%</b><br><span style="font-size:10.5px; color:#8fa8c4">高开&gt;3%不追</span></td>
+            <td>费半+4.24%+KOSPI+1.95% 映射第2日 vs 半导体昨日-3.35%——<b>"价弱钱进"（5D+117亿）是唯一多头证据</b>；平开/低开缩量才低吸，放量反包确认升级；映射第1日教训（12-11 Nscale翻转）随身携带</td>
+            <td>兆易创新/江波龙（低吸观察池·不下单）｜中际旭创/新易盛（同观察）｜<b class="dn">不碰</b>中京电子（-7.67%+主力-1.67亿近中断线）</td>
+          </tr>
+          <tr>
+            <td><b>房地产开发链</b></td><td>50</td><td>中（开发27/83·-0.87%·服务+0.20%但主力-0.82亿）</td><td>—</td><td>禁用<br><span style="color:#8fa8c4; font-size:10.5px">板块门未过</span></td><td>1:1.5</td>
+            <td><span class="badge b-org">观察·不新开</span></td><td><b>0%</b><br><span style="font-size:10.5px; color:#8fa8c4">持有者持有</span></td>
+            <td>荣丰控股 V4.2 P1确认 + 个股+3.02% + 资金+0.07亿，但<b>板块门 -0.87% 未过 → 不新开</b>（个股α≠板块β）；光大嘉宝 +0.06亿贴线，观察第二腿</td>
+            <td>荣丰控股（14.65·P1确认·持有者持有）｜光大嘉宝（1.98·观察）｜<b class="dn">不追</b>电子城（2板·板块负）</td>
+          </tr>
+          <tr>
+            <td><b>贵金属/白银</b></td><td>25</td><td>崩（0/11全跌·隔夜金期货-0.05%/银-1.33%·伦敦金周-1.70%）</td><td>—</td><td>禁用</td><td>1:0.7</td>
+            <td><span class="badge b-grn">回避·0仓</span></td><td><b>0%</b></td>
+            <td>紧缩交易第二波（美CPI 3.7%居高+欧/日央行加息预期）+白银高杠杆平仓余波；A股贵金属 0/11 全跌 + 周线口径分歧留痕 → <b>低开不接、反弹不追</b></td>
+            <td>赤峰黄金/山东黄金/四川黄金（<b class="dn">全部观察不接</b>）｜白银链（兴业银锡等·回避）</td>
+          </tr>
+          <tr>
+            <td><b>医疗器械（九安线）</b></td><td>40</td><td>中（器械+0.90% 78/129·但九安P3预警）</td><td>—</td><td>禁用<br><span style="color:#8fa8c4; font-size:10.5px">P3一票否决</span></td><td>1:0.8</td>
+            <td><span class="badge b-grn">回避·0仓</span></td><td><b>0%</b></td>
+            <td>九安医疗 +10.00%（+3.50亿rank15）但 V4.2 = <b>P3预警（12-10 P2确认→12-11 P3预警·加速末段）→ 一票否决不进推荐</b>；器械板块整体+0.90% 无 Pair 可买态</td>
+            <td>九安医疗（55.01·P3预警·<b class="dn">不碰</b>）｜鱼跃医疗（30.77·对位腿·观察）</td>
+          </tr>
+          <tr>
+            <td><b>防御端<br>（银行/白酒/红利）</b></td><td>45</td><td>中低（大行-0.45%主力-15.53亿·白酒4/19主力-7.31亿）</td><td>—</td><td>观察</td><td>1:1.0</td>
+            <td><span class="badge b-org">中性·观察档</span></td><td><b>0-0.5%</b></td>
+            <td>昨日防御端判错（白酒4/19+大行-0.45%）——<b>规则111后防御端连续性证伪</b>；今日交行解禁1138.62亿压制银行供给端，<b>观察不下单</b>；电力+17.69亿/电池+14.32亿是资金真去处但非 V4.2 可买态</td>
+            <td>观察池：工商银行/农业银行（解禁压力·观察）｜洋河股份（白酒·弱）｜长江电力（电力承接·观察）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="font-size:11.5px; color:#8fa8c4; margin-top:10px; line-height:1.7">
+      <b>门控说明</b>：当前节点=新核心题材·中（扩散日），引擎白名单仅 <b>M2/M3</b>。表中"适配模式"列凡标 M2/M3 者方可执行；M1/M4/M5 全部因"高位簇资金转负 / 扩散末端补涨=接刀 / 无二波结构"被门控剔除。合计建议仓位：1.6+1.8+0~0.8+0~0.5 = <b>约 3.9-4.7%，加机动 ≤1.3% 与总仓 5-8%（执行6%）一致</b>。
+    </div>
+  </div>
+
+  <!-- ============ 9. 风险点 + 催化日历 + 纪律 ============ -->
+  <div class="block-white">
+    <div class="sec-title">⚠️ 风险点</div>
+    <ul class="li">
+      <li><b class="dn">【最高】扩散日次日高位簇补跌</b>：会稽山 -5.46%（主力-3.40亿）已开启兑现；西安饮食 5板一字、峨眉山A 3板一字——<b>一字板=流动性真空，开板即分歧</b>。若西安饮食竞价高开&gt;3%后 30 分钟不能回封，为全场风控信号，<b>消费线全部降档</b>。</li>
+      <li><b class="dn">【高】反抽变诱多</b>：费半+4.24% 是高开理由，但半导体昨日 -3.35%、映射 24h 翻转教训刚发生。若今日半导体/存储<b>高开 &gt;3% 后不能放量回包</b>，即为兑现盘借外盘出货，<b>低吸改观望</b>。</li>
+      <li><b class="dn">【高】接力资金枯竭</b>：「昨日涨停」主力连续第 4 日净流出（-14.58亿·累计约-63.4亿）+ 涨停溢价 +1.94% 幅度收敛（前日+2.91%）——<b>溢价正但主力在撤</b>，若今日溢价转负即触发"退潮三条件"复核，总仓压至 0-2%。</li>
+      <li><b class="warn">【中】解禁洪峰+超级央行周</b>：本周解禁 1452.16亿（交行一家 1138.62亿）；12/17 欧央行（预期加息25bp）、12/18 日央行（预期至1.5%·1995年来最高）——紧缩交易随时反扑，<b>决议前不新增进攻仓</b>。</li>
+      <li><b class="warn">【中】油价 -5.88% 传导</b>：美伊降温预期下油气/油运兑现压力；若地缘反复油价随时反向脉冲，<b>不追空不追多</b>。</li>
+      <li><b class="warn">【中】满格广度陷阱</b>：乳品 26/26、小家电 20/20（主力/5D=63% 触发规则110）、白电 10/10——满格板块次日扩散承接是验证位，<b>承接失败=扩散末端熄火</b>（12-04 电子特气 21/21→次日 -8.40% 前车）。</li>
+      <li><b class="neu">【低】指数样本调整</b>：今日深交所样本调整生效（创业板指调入太辰光等），调出/调入股当日或有被动资金扰动，非趋势信号。</li>
+    </ul>
+
+    <div class="sec-title" style="margin-top:18px">📅 催化日历</div>
+    <div class="scroll">
+      <table class="dt" style="min-width:540px">
+        <thead><tr><th>时间</th><th>事件</th><th>影响方向</th></tr></thead>
+        <tbody>
+          <tr><td><b>12/14 今日</b></td><td><b>G20 峰会（迈阿密·12/14-15，习主席出席）</b>｜深交所指数样本调整生效（创业板指调入太辰光/宏景科技/大普微等7只）｜白宫库克罢免听证会</td><td class="up">地缘缓和叙事 / 被动资金扰动</td></tr>
+          <tr><td><b>12/14 今日</b></td><td>OpenAI GPT-6.3 Astra 发布余温（长程自主执行·加速机器人端侧落地）｜Kimi/Minimax 与昇腾合作｜华为伙伴大会余温（2026规模有望破万亿）</td><td class="up">端侧AI/机器人/算力国产化</td></tr>
+          <tr><td><b>12/15 周二</b></td><td><b>甲骨文财报</b>（AI 云订单验证锚）</td><td class="warn">算力链方向锚</td></tr>
+          <tr><td><b>12/16 周三</b></td><td>羲禾科技（688815）科创板申购</td><td class="neu">新股供给</td></tr>
+          <tr><td><b>12/17 周四</b></td><td><b>欧央行利率决议</b>（市场普遍预期加息25bp·存款利率升至2.75%）</td><td class="warn">全球流动性定价锚</td></tr>
+          <tr><td><b>12/18 周五</b></td><td><b>日央行决议（预期加息至1.5%·1995年来最高）+ 美光财报</b>（存储涨价验证锚）</td><td class="warn">日元套息/存储链双锚</td></tr>
+          <tr><td>本周</td><td><b>解禁 1452.16亿</b>（交通银行一家 1138.62亿·47家）</td><td class="dn">银行/红利供给端压制</td></tr>
+          <tr><td>12/21</td><td>上海市委十次全会；12月下旬中央经济工作会议政策落地跟踪窗口</td><td class="up">政策预期</td></tr>
+          <tr><td>12/22</td><td>LPR 报价（12月）</td><td class="warn">宽货币验证</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sec-title" style="margin-top:18px">🛡️ 止盈止损纪律</div>
+    <ul class="li">
+      <li><b>单笔硬止损 -3%</b>（扩散新载体/科技低吸均适用），条件档票以 -8% 锚为底线；触发即走，<b>不补仓、不摊薄、不"再等等"</b>。</li>
+      <li><b>个股止损锚</b>：西安饮食跌破 <b>8.41</b>、中百集团跌破 <b>5.38</b>、曲江文旅跌破 <b>6.96</b>、一鸣食品跌破 <b>21.81</b> → 对应仓即清。</li>
+      <li><b>指数级降仓</b>：① 放量跌破 <b>3604.43</b>（12/11日内低点）→ 总仓压至 0-1%；② 跌破 <b>3580</b> → <b>清仓</b>；③ 沪指单日跌幅 &gt;2% 或跌停 &gt;100只（铁律B）→ 立即降 10 个百分点。</li>
+      <li><b>铁律A（9:25 复核）</b>：四大指数集体低开 &gt;1% + 4300只下跌 + 外盘冲击 → 触发 [ENV-REVISION] 紧急降仓。今日外盘为正向（费半+4.24%），<b>冲击项已排除，触发概率低</b>。</li>
+      <li><b>竞价门纪律</b>：封死股（西安饮食/一鸣食品/曲江文旅）<b>高开 &gt;3% 或续一字 = 放弃，仅开板回踩 ≤+2% 接</b>；中百集团守同一竞价门。</li>
+      <li><b>时间纪律</b>：<b>14:00 后不开新仓</b>；12/17-18 央行决议前不新增进攻仓。</li>
+      <li><b>持仓过夜纪律</b>：今日新开仓均为"1-2日扩散接力"性质，<b>单一标的持仓不超过 2 个交易日</b>，除非出现连板晋级。</li>
+      <li><b>不做什么清单</b>：不接会稽山/天娱数科首阴 · 不碰九安医疗（P3预警一票否决）· 不打扩散末端首板 &gt;0.5% · 不追油气/油运 · 不碰贵金属 · 不接中京电子（近中断线）。</li>
+    </ul>
+  </div>
+
+  <div class="footer">
+    数据来源：westock 实测（market-overview / quote / kline / sector ranking / fund-flow）· 东财涨停池/炸板池（梯队·封板率·封单）· 腾讯前复权日K（V4.2 定级输入）· WebSearch 隔夜外盘与催化（腾讯财经/财联社/证券时报/东方财富/中国银河策略）<br>
+    节点事实源：state v1 / writer=premarket / validate ok / caliber_flags=4条已标注<br>
+    <b>内置回测：6✅3◐2❌ 命中率68.2%</b>（12/11 盘前🏆 3✅1❌ 75% + 方向表 3✅3◐1❌ 64.3%·R-Judge 归因与纠错闭环见核心摘要·昨日回顾）<br>
+    V4.2 定级：研究/v42_grade_pair.py::run_v42 实跑 17 组（_v42_run_20261214.json）· 数据基准 2026-12-11 收盘<br><br>
+    <b>本报告仅供参考，不构成投资建议。</b><br>
+    生成时间：2026-12-14 08:30 · 阿Q · 量化复盘
+  </div>
+
+</div>
+</body>
+</html>
