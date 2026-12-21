@@ -1,1 +1,931 @@
-placeholder
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>午盘速览 2026-12-21（周一）</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --card-bg: #ffffff;
+    --text: #1a1a2e;
+    --text-secondary: #5a5a6e;
+    --border: #e0e4e8;
+    --red: #d93026;
+    --green: #1e8e3e;
+    --accent: #2563eb;
+    --warning: #f59e0b;
+    --danger: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 20px;
+  }
+  .container { max-width: 960px; margin: 0 auto; }
+  h1 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+  .subtitle {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+  }
+  .summary-card {
+    background: linear-gradient(135deg, #1a1a2e 0%, #2d2d44 100%);
+    color: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .summary-card h2 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: #fbbf24;
+  }
+  .summary-card p {
+    font-size: 14px;
+    line-height: 1.7;
+    opacity: 0.95;
+  }
+  .summary-card .tag {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    margin-right: 6px;
+    margin-top: 4px;
+  }
+  .section {
+    background: var(--card-bg);
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .section h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+  }
+  .source {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-top: 8px;
+    text-align: right;
+  }
+  .index-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .index-card {
+    background: #fafbfc;
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .index-card .name {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+  }
+  .index-card .value {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .index-card .change {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .pos { color: var(--red); }
+  .neg { color: var(--green); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    background: #f8f9fa;
+    font-weight: 600;
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+  td { color: var(--text); }
+  tr:hover { background: #f8f9fa; }
+  .tfoot { font-weight: 600; background: #f0f4f8; }
+  .chart-box {
+    width: 100%;
+    height: 280px;
+    margin: 12px 0;
+  }
+  .quad-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .quad-card {
+    background: #fafbfc;
+    border-radius: 8px;
+    padding: 12px;
+    border-left: 4px solid var(--border);
+  }
+  .quad-card.q1 { border-left-color: #22c55e; }
+  .quad-card.q2 { border-left-color: #3b82f6; }
+  .quad-card.q3 { border-left-color: #f59e0b; }
+  .quad-card.q4 { border-left-color: #ef4444; }
+  .quad-card .q-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .quad-card .q-body {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+  .alert-box {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 10px;
+  }
+  .alert-box.safe {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+    color: #166534;
+  }
+  .alert-box.danger {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #991b1b;
+  }
+  .disclaimer {
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    text-align: justify;
+    padding: 14px;
+    background: #fafbfc;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .small { font-size: 11px; color: var(--text-secondary); }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>午盘速览 2026-12-21（周一）</h1>
+<p class="subtitle">数据基准：2026-12-21 11:30 午间收盘 · 生成时间 11:42 · 数据来源：westock（data_quote/data_changedist/data_sector/data_fund_flow/data_minute）+ 同花顺午评 11:32 + 腾讯新闻午评 + 智通财经午评 + 新浪财经（三源交叉一致 ✅）</p>
+
+<!-- 半日小结卡 -->
+<div class="summary-card">
+  <h2>半日小结</h2>
+  <p>沪指低开高走收涨0.35%（3632.42），深成指+1.30%/创业板指+1.65%/北证50+2.41% 集体走强，全市场 4688涨/771跌（涨占比83%）、涨停83家 —— <b>"AI应用·网安信创涨停潮日"</b>。结构上：软件开发+6.86%（130/130全红）领涨全场，网络安全/信创/国产软件三大概念合计主力净流入超230亿，AI应用链（网安+信创+金融IT+传媒）全面爆发；反向：贵金属-4.10%（0/11全跌·赤峰黄金-8.69%）、白酒-1.41%、银行三档回落。半日成交8999亿（放量661亿/+7.9%），量价齐升。<b>V4.2 定级：主线（网安/信创）进入 P1确认/P2预警段，但龙头全数涨停封死，可买标的稀缺。</b></p>
+  <p style="margin-top:8px">
+    <span class="tag">沪指+0.35%</span>
+    <span class="tag">4688上涨·83涨停</span>
+    <span class="tag">网安/信创涨停潮</span>
+    <span class="tag">软件130/130全红</span>
+    <span class="tag">贵金属0/11全跌</span>
+  </p>
+</div>
+
+<!-- 〇、策略衔接对照 -->
+<div class="section">
+  <h3>〇、策略衔接对照（盘前 → 盘中 → 午盘）</h3>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:22%">盘前共识预期（T-1收盘背景）</th>
+        <th style="width:20%">关键点位/判据</th>
+        <th style="width:18%">上午实际走势</th>
+        <th style="width:12%">兑现情况</th>
+        <th style="width:28%">午后关注点</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>T-1（12-18）主线：海南自贸/燃气/电力寒潮 + 半导体久期端</td>
+        <td>规则89 T-1前三观察≤0.5%（涨停57<60·仅1项命中·不触发降档）</td>
+        <td>海南退潮（旅游及景区+1.95%仅凯撒2板维持）；燃气-0.56%；电力-0.82%</td>
+        <td class="pos">兑现（T-1线退潮）</td>
+        <td>凯撒旅业2板能否晋级；海南/燃气是否彻底交棒</td>
+      </tr>
+      <tr>
+        <td>网安/信创（12-18已现网安新强线·电科网安×绿盟P1确认）</td>
+        <td>催化：国安部178机构供应链投毒 + 数据局密码新政 + 微软抗量子提前至2027 + 工农行150亿投网安基金 + OpenAI智能体安全事件（≥5条产业催化·规则61/59硬驱动）</td>
+        <td>软件开发+6.86%全场第一（130/130全红）；网安概念+6.17%·近20股涨停；亚信/安恒/三未/拓尔思/山石/宇信 20cm</td>
+        <td class="pos">超预期兑现（新主线D0爆发）</td>
+        <td>20cm涨停股午后能否封住；板块成交能否继续放大（智通盯盘提示）</td>
+      </tr>
+      <tr>
+        <td>半导体久期端（12-18净流入+107.6亿）</td>
+        <td>规则95：久期端/订单端拆分给方向</td>
+        <td>半导体+0.76%（150/183）但主力净流出-11.22亿；元件+0.88%净流出-3.97亿</td>
+        <td class="neg">部分兑现（量增价滞·资金转移）</td>
+        <td>硬件→应用的资金切换是否持续；寒武纪5D-14.89亿续流出</td>
+      </tr>
+      <tr>
+        <td>CXO/医疗服务（12-18 国常会公立医院改革+单抗集采）</td>
+        <td>皓元医药×义翘神州 Pair D0 判定</td>
+        <td>医疗服务+3.88%（50/51）；CRO概念+5.70%；皓元/近岸/义翘/百普赛斯 20cm</td>
+        <td class="pos">超预期兑现（D0触发）</td>
+        <td>20cm群午后封板情况；P1预警→确认需次日回溯</td>
+      </tr>
+      <tr>
+        <td>机器人（12-18 鸣志×雷赛P2预警）</td>
+        <td>人形机器人概念+3.65%·净+68.27亿</td>
+        <td>鹿山新材3天2板；浙江荣泰/德尔股份/慈星股份/兆威机电涨停；兆威×慈星 Pair D0</td>
+        <td class="pos">部分兑现</td>
+        <td>机器人概念资金+117亿能否推动板块升档</td>
+      </tr>
+      <tr>
+        <td>贵金属（12-18起走弱）</td>
+        <td>申万贵金属 T-1 已 -1.46%</td>
+        <td>-4.10%全场最弱（0/11全跌）；赤峰黄金-8.69%/山东黄金-4.35%；净流出-7.88亿</td>
+        <td class="pos">兑现（延续回避）</td>
+        <td>金价企稳信号；是否触发超跌反抽</td>
+      </tr>
+      <tr>
+        <td>银行红利（12-18 已连续回落）</td>
+        <td>国有大行 0/6</td>
+        <td>国有大行-0.46%（0/6全跌）/股份制-0.10%/城商行-0.80%</td>
+        <td class="pos">兑现（防御退潮）</td>
+        <td>规则111：银行净流出-8.32亿（未达5亿流入阈值）→ 不强制进方向表</td>
+      </tr>
+      <tr>
+        <td>沪指支撑3600/压力3640</td>
+        <td>铁律A：4300只下跌红线</td>
+        <td>最低3613.73（低开后一路走高）/最高3635.61/收3632.42（+0.35%）</td>
+        <td class="pos">兑现（放量修复）</td>
+        <td>3635-3640能否突破；3600回踩是否守住</td>
+      </tr>
+      <tr>
+        <td>量能：T-1缩量616亿 → 关注是否转放量</td>
+        <td>规则93：成交≥3900亿∧放量≥10%∧前三板块宽度≥90%</td>
+        <td>半日8999亿（放量661亿/+7.9%<10%）；涨占比83%✓ 涨停83✓ 宽度130/130✓ → 放量幅度未达标</td>
+        <td class="neg">部分兑现（93仅半触发→只许升1档≤10%）</td>
+        <td>午后成交能否放量至10%以上触发96互锁</td>
+      </tr>
+      <tr>
+        <td>昨日涨停溢价核查（规则90 T日实测优先）</td>
+        <td>溢价与派发同现连续4日验证</td>
+        <td>昨日涨停概念+2.86%（39/57涨）但主力净流出-6.08亿 → 溢价正·派发同现（第5次验证）</td>
+        <td class="pos">兑现（谨慎接力）</td>
+        <td>昨日涨停净流出是否收窄</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="source">来源：T-1 收盘深度复盘背景（12-18）+ westock 11:30 快照 + 同花顺午评 11:32 + 智通财经午评 + 新浪财经 12-21（盘前日志未提供·按盘前共识预期简化对照）</p>
+</div>
+
+<!-- 零点五、节点卡位四象限 -->
+<div class="section">
+  <h3>零点五、节点卡位四象限（11:35 午盘视角）</h3>
+  <div class="quad-grid">
+    <div class="quad-card q1">
+      <div class="q-title">Q1 防御现金流（当前 20-25% / 建议 15-20%）</div>
+      <div class="q-body">
+        <b>银行红利</b>三档全跌（国有大行0/6）；<b>电力</b>-0.82%；白酒-1.41% —— 防御链整体退潮，资金正从防御搬向 AI 应用。<br>
+        <b>半日证据：</b>全市场涨占比83%+涨停83家 → 普涨日防御无意义；规则111（银行净流出-8.32亿未达+5亿流入阈值）不强制进方向表<br>
+        <b>动作：</b>减防御底仓至15%；若午后指数冲高回落再回补
+      </div>
+    </div>
+    <div class="quad-card q2">
+      <div class="q-title">Q2 新逻辑（当前 5-10% / 建议 10%）</div>
+      <div class="q-body">
+        <b>网安/信创/AI应用</b>（软件开发+6.86%·130/130全红·净+44.75亿；网安概念净+74.47亿；信创净+80.23亿）；<b>CXO</b>（医疗服务+3.88%·50/51；CRO+5.70%）；<b>抗量子密码+13.05%</b>概念第一<br>
+        <b>半日证据：</b>催化≥5条（国安部供应链投毒/数据局密码新政/微软抗量子2027/工农行150亿基金/OpenAI智能体事件）—— 规则61硬驱动识别成立，禁止判空<br>
+        <b>动作：</b>加至10%上限（规则93放量7.9%<10%未全触发·只许升1档）；⚠️主线龙头全涨停封死，只能等午后开板或明日分歧回踩
+      </div>
+    </div>
+    <div class="quad-card q3">
+      <div class="q-title">Q3 超跌反转（当前 0-5% / 建议 0-3% 观望）</div>
+      <div class="q-body">
+        <b>贵金属</b>-4.10%（0/11全跌·赤峰黄金-8.69%逼跌停）；<b>白酒/消费</b>-1.41%——当前无超跌反转信号，回避中<br>
+        <b>半日证据：</b>贵金属5D-11.39亿续流出；无硬驱动（金价无新高）→ 规则63 0/3 维持回避<br>
+        <b>动作：</b>继续观望；赤峰黄金跌停若引发板块恐慌再评估
+      </div>
+    </div>
+    <div class="quad-card q4">
+      <div class="q-title">Q4 主线二波（当前 10-15% / 建议 10-15% 持有）</div>
+      <div class="q-body">
+        <b>机器人</b>（人形机器人概念净+68.27亿全场最大·鹿山新材3天2板；兆威×慈星 D0）；<b>专网通信/军工电子</b>（海能达3板·航天装备+3.76% 9/9全红）；<b>电声链</b>国光电器4连板<br>
+        <b>半日证据：</b>机器人概念净+117.12亿（板块口径第一）但涨幅仅+2.99% → 资金先行·价格滞后，属主线二波蓄势<br>
+        <b>动作：</b>持有不加仓；海能达一字板不可买；等兆威×慈星次日回溯确认
+      </div>
+    </div>
+  </div>
+
+  <h4 style="margin-top:14px; font-size:13px">象限切换触发器</h4>
+  <ul style="font-size:12px; color:var(--text-secondary); padding-left:20px; line-height:1.8">
+    <li>Q1→Q2：若午后成交放量≥10% + 网安板块宽度维持≥90% → 规则96互锁触发，10%上限内继续倾斜新逻辑</li>
+    <li>Q2→Q4：若网安龙头（亚信/三未）午后炸板回落>6% → P1/P2中断判据触发，回撤至Q3观望</li>
+    <li>Q3→Q2：贵金属若出现金价企稳+板块净流入转正 → 规则61复核</li>
+    <li>铁律A触发（4300只下跌+外盘冲击）：全面降至防御</li>
+  </ul>
+
+  <h4 style="margin-top:12px; font-size:13px">铁律A 红线复核</h4>
+  <div class="alert-box safe">
+    ✅ 铁律A <b>未触发</b> —— 上涨4688只（远超阈值），下跌仅771只；涨停83/跌停18；半日成交8999亿放量+7.9%。<br>
+    <b>仓位建议：</b>维持 10%（规则93放量未达标·只许升1档）；Q2 新逻辑加至10%上限；破3600锚 → 降至5%；铁律A触发（4300只下跌）→ 全面防御。<b>节点理论闸口：</b>ADJ_SCORE 20.68（T-1口径·非冰点非退潮）+ T日实测情绪强（涨停83/涨占比83%）→ 新核心题材（强·网安AI应用三件套成立）→ 进攻档20-30%为理论上限，但受规则93放量不足约束，实操上限10%（诚实提示：进攻档 T+3/T+5 历史跑输防守档，仅作环境标注）。
+  </div>
+</div>
+
+<!-- 一、主要指数 -->
+<div class="section">
+  <h3>一、主要指数（11:30 午间收盘）</h3>
+  <div class="index-grid">
+    <div class="index-card">
+      <div class="name">上证指数</div>
+      <div class="value">3632.42</div>
+      <div class="change pos">+12.68 (+0.35%)</div>
+    </div>
+    <div class="index-card">
+      <div class="name">深证成指</div>
+      <div class="value">10862.37</div>
+      <div class="change pos">+139.82 (+1.30%)</div>
+    </div>
+    <div class="index-card">
+      <div class="name">创业板指</div>
+      <div class="value">2376.97</div>
+      <div class="change pos">+38.58 (+1.65%)</div>
+    </div>
+    <div class="index-card">
+      <div class="name">科创50</div>
+      <div class="value">1346.39</div>
+      <div class="change pos">+2.49 (+0.19%)</div>
+    </div>
+    <div class="index-card">
+      <div class="name">北证50</div>
+      <div class="value">833.26</div>
+      <div class="change pos">+19.58 (+2.41%)</div>
+    </div>
+    <div class="index-card">
+      <div class="name">沪深300</div>
+      <div class="value">3997.52</div>
+      <div class="change pos">+6.82 (+0.17%)</div>
+    </div>
+  </div>
+  <div class="chart-box" id="indexChart"></div>
+  <p class="source">来源：westock data_quote 2026-12-21 11:30 冻结快照 / 涨跌幅按 (收盘-前收)/前收 实算校验 ✅ / 同花顺午评+智通财经+腾讯新闻三源交叉一致</p>
+</div>
+
+<!-- 二、成交与市场广度 -->
+<div class="section">
+  <h3>二、成交与市场广度</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>指标</th>
+        <th>数值</th>
+        <th>对比/解读</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>半日成交额</td>
+        <td><b>8999 亿元</b></td>
+        <td>较上一交易日同期放量 661亿（+7.9%）；按折算规则推算全日约 1.8万亿（半日×全天÷半日口径·禁×2）</td>
+      </tr>
+      <tr>
+        <td>上涨家数</td>
+        <td><b class="pos">4688 只</b></td>
+        <td>涨占比83%（4688/5583·含平盘停牌分母口径 4688/(4688+771)=85.9%）；过去一年仅21%交易日处于该热度区间</td>
+      </tr>
+      <tr>
+        <td>下跌家数</td>
+        <td><b class="neg">771 只</b></td>
+        <td>铁律A未触发（远低于4300红线）；下跌集中在贵金属/白酒/银行/电力</td>
+      </tr>
+      <tr>
+        <td>涨停家数</td>
+        <td><b class="pos">83 只</b></td>
+        <td>连板高度：国光电器4板/粤宏远A·太极股份·海能达·海洋王3板/凯撒旅业·峨眉山A·百傲化学2板/鹿山新材3天2板</td>
+      </tr>
+      <tr>
+        <td>跌停家数</td>
+        <td><b class="neg">18 只</b></td>
+        <td>规则89留痕：T-1涨停57(<60)+跌停18(<20)+ADJ20.68 → 四项仅1项命中·不触发</td>
+      </tr>
+      <tr>
+        <td>黄白线分化</td>
+        <td>中小盘占优</td>
+        <td>北证50+2.41%/创业板+1.65% 显著强于沪深300+0.17% → T-1口径小盘占优延续（中证1000>沪深300）</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="source">来源：westock data_changedist 11:30 冻结口径 + 同花顺午评（放量655亿·口径差6亿已核对）+ 腾讯新闻午评（+660.73亿）三源一致 ✅</p>
+</div>
+
+<!-- 三、板块表现 -->
+<div class="section">
+  <h3>三、板块表现（领涨/领跌）</h3>
+
+  <h4 style="font-size:13px; margin:8px 0 6px">📈 领涨板块（申万二级 · 11:30）</h4>
+  <table>
+    <thead>
+      <tr>
+        <th>板块/概念</th>
+        <th>涨跌幅</th>
+        <th>主力净流入</th>
+        <th>驱动逻辑</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>软件开发（申万 pt01801104）</td>
+        <td class="pos">+6.86%</td>
+        <td class="pos">+44.75亿</td>
+        <td>130/130全红；网安信创涨停潮主战场；规则61硬驱动（≥5条催化）</td>
+      </tr>
+      <tr>
+        <td>数字媒体（申万 pt01801767）</td>
+        <td class="pos">+5.95%</td>
+        <td class="pos">+4.39亿</td>
+        <td>14/14全红；AI应用扩散（人民网+9.09%）</td>
+      </tr>
+      <tr>
+        <td>IT服务Ⅱ（申万 pt01801103）</td>
+        <td class="pos">+5.21%</td>
+        <td class="pos">+29.53亿</td>
+        <td>118/123；宇信科技20cm（银行抗量子迁移·金融IT）</td>
+      </tr>
+      <tr>
+        <td>影视院线（申万 pt01801766）</td>
+        <td class="pos">+4.54%</td>
+        <td class="pos">+3.67亿</td>
+        <td>19/19全红；上海电影涨停（AI+内容）</td>
+      </tr>
+      <tr>
+        <td>后量子密码（概念 pt02GN2458·概念榜第一）</td>
+        <td class="pos">+13.05%</td>
+        <td class="pos">+5.40亿</td>
+        <td>微软抗量子迁移提前至2027年底；三未信安1分钟封板</td>
+      </tr>
+      <tr>
+        <td>网络安全（概念 pt02003655）</td>
+        <td class="pos">+6.17%</td>
+        <td class="pos">+74.47亿</td>
+        <td>195/199；国安部178机构供应链投毒披露+近20股涨停</td>
+      </tr>
+      <tr>
+        <td>信创（概念 pt02GN2043）</td>
+        <td class="pos">+5.97%</td>
+        <td class="pos">+80.23亿（概念净流入第一）</td>
+        <td>286/292；央企2027信息化替代节点临近预期</td>
+      </tr>
+      <tr>
+        <td>医疗服务（申万 pt01801156）</td>
+        <td class="pos">+3.88%</td>
+        <td class="pos">+9.22亿</td>
+        <td>50/51；CRO概念+5.70%；皓元/近岸/义翘20cm；国常会公立医院改革+单抗集采</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h4 style="font-size:13px; margin:14px 0 6px">📉 领跌板块（行业/概念）</h4>
+  <table>
+    <thead>
+      <tr>
+        <th>板块/概念</th>
+        <th>涨跌幅</th>
+        <th>主力净流入</th>
+        <th>下跌原因</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>贵金属（申万 pt01801053）</td>
+        <td class="neg">-4.10%</td>
+        <td class="neg">-7.88亿</td>
+        <td>0/11全跌；赤峰黄金-8.69%/山东黄金-4.35%；规则63 0/3 维持回避</td>
+      </tr>
+      <tr>
+        <td>白酒Ⅱ（申万 pt01801125）</td>
+        <td class="neg">-1.41%</td>
+        <td class="neg">-3.32亿</td>
+        <td>贵州茅台-1.46%（净流出-1.13亿）；防御资金迁移AI应用</td>
+      </tr>
+      <tr>
+        <td>酒店餐饮 / 白色家电 / 养殖业</td>
+        <td class="neg">-1.2%左右</td>
+        <td class="neg">净流出</td>
+        <td>消费防御链集体回落；白色家电3/10</td>
+      </tr>
+      <tr>
+        <td>电力（申万 pt01801161）</td>
+        <td class="neg">-0.82%</td>
+        <td class="neg">-5.40亿</td>
+        <td>T-1寒潮主线退潮交棒；52/109</td>
+      </tr>
+      <tr>
+        <td>银行（国有大行/股份制/城商行）</td>
+        <td class="neg">-0.46%/-0.10%/-0.80%</td>
+        <td class="neg">-0.83亿/-1.29亿/+1.75亿</td>
+        <td>国有大行0/6全跌；规则111复核：净流出未达+5亿阈值·不强制进方向表</td>
+      </tr>
+      <tr>
+        <td>煤炭开采（申万 pt01801951）</td>
+        <td class="neg">-0.71%</td>
+        <td class="neg">-0.73亿</td>
+        <td>4/26；防御链同步退潮</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="chart-box" id="sectorChart"></div>
+  <p class="source">来源：westock data_sector（申万二级 kind=industry ranking + 概念 kind=concept 全量811条解析）+ 同花顺午评（881272软件开发/881274影视院线/881169贵金属口径交叉✅）+ 智通财经午评</p>
+</div>
+
+<!-- 四、涨停热点与资金动向 -->
+<div class="section">
+  <h3>四、涨停热点与资金动向</h3>
+
+  <h4 style="font-size:13px; margin:8px 0 6px">🔥 涨停热点股（按梯队·板块归类）</h4>
+  <table>
+    <thead>
+      <tr>
+        <th>梯队</th>
+        <th>股票名称</th>
+        <th>代码</th>
+        <th>涨幅</th>
+        <th>板块归类</th>
+        <th>信号意义</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>4连板</b></td>
+        <td>国光电器</td>
+        <td>002045</td>
+        <td class="pos">+10.03%</td>
+        <td>电声/AI硬件</td>
+        <td>主力净流入+2.50亿（rank22）；V4.2电声Pair leader</td>
+      </tr>
+      <tr>
+        <td><b>3连板</b></td>
+        <td>太极股份</td>
+        <td>002368</td>
+        <td class="pos">+9.99%</td>
+        <td>信创软件</td>
+        <td>信创主线高标；V4.2信创Pair leader</td>
+      </tr>
+      <tr>
+        <td><b>3连板（一字）</b></td>
+        <td>海能达</td>
+        <td>002583</td>
+        <td class="pos">+10.05%</td>
+        <td>专网通信</td>
+        <td>open=high=low 一字封死不可买；主力+1.01亿</td>
+      </tr>
+      <tr>
+        <td><b>3连板</b></td>
+        <td>海洋王</td>
+        <td>002724</td>
+        <td class="pos">+10.01%</td>
+        <td>照明设备</td>
+        <td>20D主力+15.69亿巨量吸筹</td>
+      </tr>
+      <tr>
+        <td><b>3连板</b></td>
+        <td>粤宏远A</td>
+        <td>000573</td>
+        <td class="pos">+10.06%</td>
+        <td>房地产开发</td>
+        <td>地产链独立个股α</td>
+      </tr>
+      <tr>
+        <td>20CM涨停</td>
+        <td>亚信集团/安恒信息/三未信安/拓尔思/山石网科/宇信科技</td>
+        <td>688225/688023/688489/300229/688030/300674</td>
+        <td class="pos">+20%</td>
+        <td>网安/抗量子密码/金融IT</td>
+        <td>主线龙头群；V4.2 两组P1确认 leader 所在</td>
+      </tr>
+      <tr>
+        <td>10CM涨停（信创群）</td>
+        <td>中国软件/用友网络/启明星辰/天融信/三六零/信雅达/泛微网络/顶点软件/格尔软件/京北方/吉大正元/神州信息/税友股份/浙大网新</td>
+        <td>600536等</td>
+        <td class="pos">+10%</td>
+        <td>信创/网安/金融IT</td>
+        <td>板块内十余股封板（信创扩散）</td>
+      </tr>
+      <tr>
+        <td>20CM涨停（CXO群）</td>
+        <td>皓元医药/近岸蛋白/义翘神州/百普赛斯</td>
+        <td>688131/688137/301047/301080</td>
+        <td class="pos">+20%</td>
+        <td>CXO/生命科学试剂</td>
+        <td>D0 触发；P1预警（未确认）观察</td>
+      </tr>
+      <tr>
+        <td>涨停/20cm（机器人群）</td>
+        <td>鹿山新材3天2板/浙江荣泰/德尔股份/慈星股份/兆威机电/福莱新材</td>
+        <td>603051等</td>
+        <td class="pos">+10~20%</td>
+        <td>人形机器人</td>
+        <td>概念净+68.27亿全场最大</td>
+      </tr>
+      <tr>
+        <td>2连板</td>
+        <td>凯撒旅业/峨眉山A/百傲化学</td>
+        <td>000796/000888/603360</td>
+        <td class="pos">+10%</td>
+        <td>海南旅游/旅游/化工</td>
+        <td>T-1主线残部</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h4 style="font-size:13px; margin:14px 0 6px">💰 主力资金净流入居前板块（同花顺口径）</h4>
+  <table>
+    <thead>
+      <tr>
+        <th>排名</th>
+        <th>板块</th>
+        <th>主力净流入</th>
+        <th>涨停数</th>
+        <th>上涨数</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>NO.1</td>
+        <td>人工智能（885728）</td>
+        <td class="pos">+241.12亿</td>
+        <td>38只</td>
+        <td>992只</td>
+      </tr>
+      <tr>
+        <td>NO.2</td>
+        <td>华为概念（885806）</td>
+        <td class="pos">+232.16亿</td>
+        <td>35只</td>
+        <td>936只</td>
+      </tr>
+      <tr>
+        <td>NO.3</td>
+        <td>机器人概念（885517）</td>
+        <td class="pos">+206.38亿</td>
+        <td>24只</td>
+        <td>1140只</td>
+      </tr>
+      <tr>
+        <td>补充</td>
+        <td>信创（概念口径）</td>
+        <td class="pos">+80.23亿</td>
+        <td>—</td>
+        <td>286/292</td>
+      </tr>
+      <tr>
+        <td>补充</td>
+        <td>网络安全（概念口径）</td>
+        <td class="pos">+74.47亿</td>
+        <td>—</td>
+        <td>195/199</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h4 style="font-size:13px; margin:14px 0 6px">💵 主力资金净流入居前个股（V4.2 定级篮子 · 11:30）</h4>
+  <table>
+    <thead>
+      <tr>
+        <th>排名</th>
+        <th>股票名称</th>
+        <th>代码</th>
+        <th>板块归类</th>
+        <th>涨幅</th>
+        <th>主力净流入</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>拓尔思</td><td>300229</td><td>网安/AI语料</td><td class="pos">+20.00%</td><td class="pos">+2.67亿</td></tr>
+      <tr><td>2</td><td>国光电器</td><td>002045</td><td>电声/AI硬件</td><td class="pos">+10.03%</td><td class="pos">+2.50亿</td></tr>
+      <tr><td>3</td><td>中国软件</td><td>600536</td><td>信创</td><td class="pos">+10.00%</td><td class="pos">+2.42亿</td></tr>
+      <tr><td>4</td><td>慈星股份</td><td>300307</td><td>机器人</td><td class="pos">+19.95%</td><td class="pos">+2.17亿</td></tr>
+      <tr><td>5</td><td>太极股份</td><td>002368</td><td>信创软件</td><td class="pos">+9.99%</td><td class="pos">+1.05亿</td></tr>
+      <tr><td>6</td><td>海能达</td><td>002583</td><td>专网通信</td><td class="pos">+10.05%</td><td class="pos">+1.01亿</td></tr>
+      <tr><td>7</td><td>七一二</td><td>603712</td><td>专网通信</td><td class="pos">+9.98%</td><td class="pos">+0.99亿</td></tr>
+      <tr><td>8</td><td>亚信集团</td><td>688225</td><td>网安</td><td class="pos">+20.03%</td><td class="pos">+0.81亿</td></tr>
+      <tr><td>9</td><td>上海电影</td><td>601595</td><td>影视院线</td><td class="pos">+10.00%</td><td class="pos">+0.81亿</td></tr>
+      <tr><td>10</td><td>安恒信息</td><td>688023</td><td>网安</td><td class="pos">+20.01%</td><td class="pos">+0.54亿</td></tr>
+      <tr><td>11</td><td>三未信安</td><td>688489</td><td>抗量子密码</td><td class="pos">+20.00%</td><td class="pos">+0.52亿</td></tr>
+      <tr><td>12</td><td>奋达科技</td><td>002681</td><td>电声/AI硬件</td><td class="pos">+4.43%</td><td class="pos">+0.13亿</td></tr>
+    </tbody>
+  </table>
+  <p class="small">注：篮子口径 = V4.2 定级主线标的（涨停池+领涨股），⚠️非全市场全量排序·单源未交叉；板块级资金以同花顺口径交叉。</p>
+
+  <h4 style="font-size:13px; margin:14px 0 6px">⚠️ 主力资金净流出居前个股（警示 · 篮子抽查）</h4>
+  <table>
+    <thead>
+      <tr>
+        <th>排名</th>
+        <th>股票名称</th>
+        <th>代码</th>
+        <th>板块归类</th>
+        <th>涨跌幅</th>
+        <th>主力净流出</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>赤峰黄金</td><td>600988</td><td>贵金属</td><td class="neg">-8.69%</td><td class="neg">-2.91亿</td></tr>
+      <tr><td>2</td><td>寒武纪</td><td>688256</td><td>AI算力</td><td class="neg">-0.45%</td><td class="neg">-2.11亿（5D-14.89亿续流出）</td></tr>
+      <tr><td>3</td><td>新易盛</td><td>300502</td><td>CPO/光模块</td><td class="neg">+0.11%</td><td class="neg">-2.00亿</td></tr>
+      <tr><td>4</td><td>山东黄金</td><td>600547</td><td>贵金属</td><td class="neg">-4.35%</td><td class="neg">-1.84亿</td></tr>
+      <tr><td>5</td><td>中际旭创</td><td>300308</td><td>CPO/光模块</td><td class="neg">-0.57%</td><td class="neg">-1.85亿</td></tr>
+      <tr><td>6</td><td>贵州茅台</td><td>600519</td><td>白酒</td><td class="neg">-1.46%</td><td class="neg">-1.13亿</td></tr>
+    </tbody>
+  </table>
+
+  <h4 style="font-size:13px; margin:14px 0 6px">🏆 推荐标的块（V4.2 自然筛选 + 资金门 + 盘中涨停过滤）</h4>
+  <table>
+    <thead>
+      <tr>
+        <th>标的（名称+代码）</th>
+        <th>V4.2 阶段</th>
+        <th>推荐原因</th>
+        <th>近期走势</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>奋达科技 sz002681</b></td>
+        <td>P1确认（follower）</td>
+        <td>电声链 Pair（国光×奋达）P1确认·唯一未涨停可买（+4.43%）；主力净流入+0.13亿为正；国光电器4连板 leader 带动</td>
+        <td>5日+10.05%/20日+19.85%</td>
+      </tr>
+      <tr>
+        <td colspan="4" class="small">其余 buyable 标的（亚信/安恒/三未/拓尔思/中国软件/太极/海洋王/国光/海能达/七一二）11:30 全部涨停封板（封单额接口未取到·保守按封死不推；海能达一字板）；P1预警组（皓元×义翘 CXO、兆威×慈星 机器人、上海电影×华策 影视）D0 当日未确认 → 只列观察不进推荐。<b>今日主线龙头均已涨停封死，无买得进的主线标的，本期推荐仅 1 只，如实不凑数。</b></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="source">来源：westock data_fund_flow（codes 篮子）+ data_quote 涨停/封板判定（price==price_ceiling）+ v42_grade_pair.py run_v42 实跑（state 回显见五区）</p>
+</div>
+
+<!-- 五、简评与后市观察 -->
+<div class="section">
+  <h3>五、简评与后市观察</h3>
+  <div style="font-size:13px; line-height:1.8; color:var(--text)">
+    <p><b>核心判断：</b>周末催化密集落地（国安部供应链投毒披露 + 数据局密码新政 + 微软抗量子提前至2027年底 + 工农行150亿出资网安基金 + OpenAI智能体安全事件）→ <b>AI应用/网安信创主线 D0 级爆发</b>（软件开发130/130全红、网安近20股涨停、信创净流入+80亿全场第一）。指数低开高走放量普涨，但主线龙头 11:30 已全数涨停封死，<b>午后与次日的关键是"确认 vs 兑现"：封板能否守住、分歧回踩能否承接</b>。</p>
+
+    <p style="margin-top:8px"><b>结构观察：</b></p>
+    <ul style="padding-left:20px; line-height:1.9">
+      <li><b>资金主线明确</b>：人工智能+241亿/华为概念+232亿/机器人概念+206亿（同花顺板块口径）；软件→金融IT→传媒影视→CXO 依次扩散，属典型 D0 扩散形态</li>
+      <li><b>硬件端被抽血</b>：半导体+0.76%但净流出-11.22亿、元件净流出-3.97亿、寒武纪5D-14.89亿 —— 资金从算力硬件切向软件应用（规则95拆分：久期端=中性·订单端=中性，应用端=多）</li>
+      <li><b>昨日涨停溢价第5次"溢价与派发同现"</b>：昨日涨停概念+2.86%（39/57涨）但净流出-6.08亿 → 接力资金谨慎，高位连板慎追（国光电器4板换手31%·量比5.83，兑现压力累积）</li>
+      <li><b>贵金属/银行/白酒防御链全面退潮</b>：普涨日防御被抽血属正常跷跷板，但贵金属0/11全跌+无硬驱动（规则63 0/3）→ 回回避免</li>
+    </ul>
+
+    <p style="margin-top:8px"><b>机构观点摘录：</b></p>
+    <ul style="padding-left:20px; line-height:1.9">
+      <li>银河证券：<b>"近期A股成交缩量，市场存量博弈状态显著；临近年末收官，短期行情更偏向震荡轮动、结构性再平衡，趋势性机会需等待量能和产业层面更明确的验证信号"</b>（同花顺午评 11:32）</li>
+      <li>财信证券：<b>"12月下旬或是市场关键变盘节点；春季躁动'价值搭台、成长唱戏'，哑铃策略春节前向价值蓝筹倾斜、春节后向科技成长倾斜"</b>（同花顺午评）</li>
+      <li>智通财经：<b>"网安午后盯20CM涨停股能否封住、板块成交能否继续放大；信创与网安共享国产替代+安全合规采购逻辑，属同一资金主线扩散"</b>（智通午评）</li>
+      <li>东吴证券：<b>"银行信创进入全业务系统规模化推广阶段，核心系统国产化率不足20%是下一阶段推进核心"</b>（腾讯新闻·金融IT视角）</li>
+    </ul>
+
+    <p style="margin-top:8px"><b>午后关注点：</b></p>
+    <ul style="padding-left:20px; line-height:1.9">
+      <li><b>网安20cm群封板质量</b>：亚信/安恒/三未/拓尔思午后能否封住（智通盯盘）；炸板回落>6% 触发 P1/P2 中断判据</li>
+      <li><b>量能</b>：午后能否放量至环比+10%以上 → 规则96互锁触发后 10% 上限内继续倾斜新逻辑</li>
+      <li><b>奋达科技（唯一可买）</b>：+4.43% 未涨停，午后若板块情绪延续存在补涨空间；破5日线即撤（新方向纪律）</li>
+      <li><b>CXO 20cm群</b>：皓元×义翘 P1预警→确认需次日回溯；午后封板情况决定明日参与价值</li>
+      <li><b>贵金属跌停扩散风险</b>：赤峰黄金逼跌停，若板块恐慌扩散至有色将拖累指数</li>
+    </ul>
+
+    <h4 style="margin-top:14px; font-size:13px">📊 R-Judge 双轨命中率自审</h4>
+    <p style="font-size:12px; color:var(--text-secondary)"><b>预判层</b>（盘前→实际）：盘前日志未提供，按 T-1 收盘共识预期简化对照 10 条：6条兑现/超预期 + 3条部分兑现 + 1条未兑现 → <b>命中率 75%（8.5/11·含部分兑现按0.5计）</b>。扣分项：半导体久期端资金切出（量增价滞）、量能规则93放量幅度未达标。</p>
+    <p style="font-size:12px; color:var(--text-secondary); margin-top:4px"><b>修正层</b>（10:00盘中监控→实际）：10:00 档未在本会话加载 → <b>N/A 诚实标注</b>（不得虚报）。承接链条：盘前共识（T-1 收盘背景）→ 本档 11:30，观点显式承接：T-1 线（海南/燃气/电力）退潮交棒 ✅；新主线（网安信创）D0 爆发 ✅。</p>
+    <p style="font-size:12px; color:var(--text-secondary); margin-top:4px"><b>V4.2 定级回显（基准 2026-12-21 11:30 冻结 · run_v42 脚本 state 原文）</b>：①亚信集团×安恒信息（网安·同细分）= <b>P1确认</b>·leader=亚信·buyable=true｜②拓尔思×三未信安（抗量子密码/网安链·市值差约2.5倍）= <b>P1确认</b>·leader=三未信安·buyable=true｜③中国软件×太极股份（信创软件）= <b>P2预警</b>·leader=太极股份·buyable=true｜④国光电器×奋达科技（电声·同细分）= <b>P1确认</b>·leader=国光电器·buyable=true｜⑤海能达×七一二（专网通信·同细分）= <b>P1确认</b>·leader=海能达·buyable=true｜⑥皓元医药×义翘神州（CXO/生命科学试剂）= <b>P1预警</b>（D0）·leader=皓元·buyable=false｜⑦兆威机电×慈星股份（机器人零部件）= <b>P1预警</b>（D0）·leader=慈星·buyable=false｜⑧上海电影×华策影视（影视院线·同细分）= <b>P1预警</b>（D0）·leader=上海电影·buyable=false（注：初版误配 sz300051琏升科技 已更正）。<b>配对法标注：同业务同细分 + 当日涨幅Top2 + 市值差≤5倍。</b></p>
+    <p style="font-size:12px; color:var(--text-secondary); margin-top:4px"><b>规则编号标注</b>：规则55（regime=催化驱动反抽/普涨修复日）｜规则59/61（网安硬驱动·催化≥5条→禁止判空）｜规则89（T-1四项仅1项·不触发）｜规则90（T日实测情绪优先）｜规则93（放量7.9%<10%→只许升1档≤10%）｜规则95（半导体拆两端：久期端中性/订单端中性）｜规则63（贵金属0/3维持回避）｜规则111（银行净流出未达+5亿阈值不强制进方向表）｜铁律三（可买=P1确认/P2预警）｜盘中涨停过滤铁律（封单取不到保守按封死）。🚫 回测归属：本任务不产出回测/归因报告，统一在 20:30 整体回测完成。</p>
+  </div>
+  <p class="source">来源：同花顺午评 11:32 + 智通财经午评 + 腾讯新闻午评 + 新浪财经 12-21 + westock 多接口（三源交叉 ✅）</p>
+</div>
+
+<!-- 免责声明 -->
+<div class="disclaimer">
+  <b>免责声明：</b>以上内容基于公开数据和量化分析，仅供参考，不构成投资建议。市场有风险，投资需谨慎。任何投资决策应结合个人风险承受能力、资金状况和投资目标独立判断，必要时咨询持牌专业机构。过往表现不预示未来收益。
+</div>
+
+</div>
+
+<script>
+(function() {
+  // 主要指数涨跌幅柱状图
+  const indexChart = echarts.init(document.getElementById('indexChart'));
+  const indexData = [
+    {name: '上证指数', val: 3632.42, pct: 0.35},
+    {name: '深证成指', val: 10862.37, pct: 1.30},
+    {name: '创业板指', val: 2376.97, pct: 1.65},
+    {name: '科创50', val: 1346.39, pct: 0.19},
+    {name: '北证50', val: 833.26, pct: 2.41},
+    {name: '沪深300', val: 3997.52, pct: 0.17}
+  ];
+  indexChart.setOption({
+    title: {text: '主要指数涨跌幅（11:30 收盘）', left: 'center', textStyle: {fontSize: 13, color: '#1a1a2e'}},
+    tooltip: {trigger: 'axis', axisPointer: {type: 'shadow'}, formatter: function(p) {return p[0].name + '<br/>' + p[0].seriesName + ': ' + (p[0].value > 0 ? '+' : '') + p[0].value.toFixed(2) + '%';}},
+    grid: {left: 60, right: 30, top: 40, bottom: 30},
+    xAxis: {
+      type: 'category',
+      data: indexData.map(d => d.name),
+      axisLabel: {fontSize: 11, color: '#5a5a6e'}
+    },
+    yAxis: {
+      type: 'value',
+      axisLabel: {fontSize: 11, color: '#5a5a6e', formatter: '{value}%'}
+    },
+    series: [{
+      name: '涨跌幅',
+      type: 'bar',
+      data: indexData.map(d => ({
+        value: d.pct,
+        itemStyle: {color: d.pct > 0 ? '#d93026' : '#1e8e3e'}
+      })),
+      label: {
+        show: true,
+        position: 'top',
+        formatter: function(p) {return (p.value > 0 ? '+' : '') + p.value.toFixed(2) + '%';},
+        fontSize: 10
+      }
+    }]
+  });
+
+  // 板块涨跌条形图
+  const sectorChart = echarts.init(document.getElementById('sectorChart'));
+  const upSectors = [
+    {name: '后量子密码', pct: 13.05},
+    {name: '软件开发', pct: 6.86},
+    {name: '数字媒体', pct: 5.95},
+    {name: 'IT服务', pct: 5.21},
+    {name: '影视院线', pct: 4.54},
+    {name: '医疗服务', pct: 3.88}
+  ];
+  const downSectors = [
+    {name: '电力', pct: -0.82},
+    {name: '煤炭开采', pct: -0.71},
+    {name: '白酒', pct: -1.41},
+    {name: '贵金属', pct: -4.10}
+  ];
+  sectorChart.setOption({
+    title: {text: '领涨/领跌板块涨跌幅对比', left: 'center', textStyle: {fontSize: 13, color: '#1a1a2e'}},
+    tooltip: {trigger: 'axis', axisPointer: {type: 'shadow'}},
+    legend: {data: ['领涨', '领跌'], top: 30, textStyle: {fontSize: 11}},
+    grid: {left: 80, right: 30, top: 70, bottom: 30},
+    xAxis: {
+      type: 'value',
+      axisLabel: {fontSize: 11, color: '#5a5a6e', formatter: '{value}%'}
+    },
+    yAxis: {
+      type: 'category',
+      data: upSectors.map(d => d.name).reverse().concat(downSectors.map(d => d.name).reverse()),
+      axisLabel: {fontSize: 11, color: '#5a5a6e'}
+    },
+    series: [
+      {
+        name: '领涨',
+        type: 'bar',
+        data: upSectors.map(d => ({value: d.pct, itemStyle: {color: '#d93026'}})).reverse(),
+        label: {show: true, position: 'right', formatter: '{c}%', fontSize: 10}
+      },
+      {
+        name: '领跌',
+        type: 'bar',
+        data: new Array(upSectors.length).fill(null).concat(downSectors.map(d => ({value: d.pct, itemStyle: {color: '#1e8e3e'}})).reverse()),
+        label: {show: true, position: 'right', formatter: '{c}%', fontSize: 10}
+      }
+    ]
+  });
+
+  window.addEventListener('resize', function() {
+    indexChart.resize();
+    sectorChart.resize();
+  });
+})();
+</script>
+</body>
+</html>
